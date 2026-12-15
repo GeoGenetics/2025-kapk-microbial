@@ -2,6 +2,10 @@
 
 Analysis code and workflows for Fernandez-Guerra et al. 2025 — ancient metagenomics of the Kap København Formation, Greenland.
 
+## Revision analyses
+
+For the 293,676-site comparison of 119_50 and pooled long-unmerged bin_93, use the [clock replay and diagnostics](wf/stasis/revision/README.md). The revision uses different inputs from the earlier codon models in `analysis/beast2/`.
+
 ## Repository structure
 
 ```
