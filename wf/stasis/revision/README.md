@@ -31,8 +31,8 @@ The dated trees are conditional on the fixed reciprocal topology and the clock a
 
 ## Evidence scope
 
-The data archive includes the alignment, reference membership, both-site mask, four assemblies and variants, selected fragment tables, XMLs, seeds, traces, branch tables, diagnostics and median-height summary trees. The compact check starts from these inputs. It does not rebuild assemblies from FASTQs, repeat mapping, recalculate fragment lengths from BAMs, run BEAST, or regenerate summary trees from posterior tree samples. The companion audit files document upstream checks separately. Raw specimens and original unthinned tree streams are outside this compact archive.
+The data archive includes the alignment, reference membership, both-site mask, four assemblies and variants, selected fragment tables, XMLs, seeds, traces, branch tables, diagnostics and median-height summary trees. The compact check starts from these inputs. It does not rebuild assemblies from FASTQs, repeat mapping, recalculate fragment lengths from BAMs, run BEAST, or regenerate summary trees from posterior tree samples. The companion audit files document upstream checks separately. Raw specimens and original tree streams are outside this compact archive.
 
 ## Data integrity
 
-The tested archive is  with SHA-256 . Its files.tsv lists the 432 included files and their SHA-256 values. The R replay reproduced every field in the saved fixed and free diagnostic and contrast tables with a numerical comparison tolerance of 10⁻⁸. The tested data archive has been staged locally for the authors. A public release location is pending.
+The tested archive is `KapK-clock-data.zip` with SHA-256 `d112c2234ca65abbaf45dc1a6612d43a06c5234f17b322793d501ee22baa7cca`. Its files.tsv lists the 432 included files and their SHA-256 values. The R replay reproduced every field in the saved fixed and free diagnostic and contrast tables with a numerical comparison tolerance of 10⁻⁸. The tested data archive has been staged locally for the authors. A public release location is pending.
