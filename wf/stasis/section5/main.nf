@@ -117,13 +117,14 @@ process BIN {
     path target
     output:
     path 'confirmed.fa'
+    path 'bins/bin_confidence.tsv'
     script:
     """
     bin.sh '$assembly'
     """
     stub:
     """
-    touch confirmed.fa
+    mkdir -p bins && touch confirmed.fa bins/bin_confidence.tsv
     """
 }
 process WEIGHT {
@@ -171,6 +172,66 @@ process POLISH {
     touch callable.fa annotation.fa recovered.tsv assembly_retained.tsv summary.tsv sha256.txt
     """
 }
+// Screen missing regions without altering the two frozen MAGs used by POLISH.
+process RECRUIT {
+    cpus 4
+    memory '6 GB'
+    publishDir path: "${params.outdir}/recruitment", mode: 'copy'
+    input:
+    path 'pool.fa'
+    path 'O.callable.fa'
+    path 'U.assembly.fa'
+    path 'bin_confidence.tsv'
+    path 'recruit.cpp'
+    output:
+    path 'candidates.fa'
+    path 'candidates.tsv'
+    path 'regions.tsv'
+    path 'summary.tsv'
+    path 'recruitment.sha256'
+    path 'pooled.delta'
+    script:
+    """
+    set -euo pipefail
+    export TMPDIR="\$PWD"
+    echo 'acef8a6b1adc4f4edffea576f4473064443b0e041a41eab797c5d5b13131e26d  pool.fa' | sha256sum -c -
+    echo 'ee0c1b42b0ed4f3882cf4fc420248f4f410ebc54ee12a94509582b91aaf3ea15  O.callable.fa' | sha256sum -c -
+    check.sh U U.assembly.fa
+    g++ -O2 -std=c++17 recruit.cpp -o recruit
+    nucmer --maxmatch -t ${task.cpus} -p pooled O.callable.fa pool.fa
+    ./recruit
+    sha256sum pool.fa O.callable.fa U.assembly.fa bin_confidence.tsv recruit.cpp \
+        pooled.delta candidates.fa candidates.tsv regions.tsv summary.tsv > recruitment.sha256
+    """
+    stub:
+    """
+    touch candidates.fa candidates.tsv regions.tsv summary.tsv pooled.delta recruitment.sha256
+    """
+}
+process LONG_POOL {
+    cpus 1
+    publishDir path: "${params.outdir}/recruitment", mode: 'copy'
+    input:
+    path 'U.assembly.fa'
+    path 'candidates.fa'
+    path 'candidates.tsv'
+    path 'summary.tsv'
+    path 'regions.tsv'
+    path 'combine.R'
+    output:
+    path 'KapK-Long-pool.exploratory.fa'
+    path 'provenance.tsv'
+    path 'Recruitment.pdf'
+    script:
+    '''
+    export TMPDIR="$PWD"
+    Rscript combine.R
+    '''
+    stub:
+    """
+    touch KapK-Long-pool.exploratory.fa provenance.tsv Recruitment.pdf
+    """
+}
 process VERIFY {
     tag "$arm"
     input:
@@ -188,7 +249,17 @@ workflow {
     def get = {name -> file(root.resolve(name),checkIfExists:true)}
     def ids = ['S13','S16','S17']
     def archived = {a -> tuple(a,get.call("${a}.assembly.fa"),a=='O'?[get.call('119_50.bam')]:ids.collect{get.call(it+'.bam')})}
-    if(params.start=='verify') {
+    def runRecruit = params.start in ['raw','unmerged','recruit']
+    def fullPool
+    def guide
+    def nativeBin
+    def membership
+    if(params.start=='recruit'){
+        fullPool = get.call('pool.fa')
+        guide = get.call('O.callable.fa')
+        nativeBin = get.call('U.assembly.fa')
+        membership = get.call('bin_confidence.tsv')
+    } else if(params.start=='verify') {
         VERIFY(channel.of('O','U').map{a -> tuple(a,get.call("${a}.assembly.fa"),get.call("${a}.callable.fa"))}).view()
     } else {
         if(params.start=='assigned') {
@@ -216,12 +287,20 @@ workflow {
                 plan.collect{r -> tuple(id,x,y,r[0],r[1],r[2])}
             }
             GATHER(MAP(parts,INDEX(ua)).groupTuple())
-            def target = BIN(ua,GATHER.out.primary.map{id,b,i->b}.collect(),GATHER.out.primary.map{id,b,i->i}.collect(),ut)
-            WEIGHT(GATHER.out.places,target.first(),file("$projectDir/target_placements.cpp"),file("$projectDir/audit.cpp"))
+            BIN(ua,GATHER.out.primary.map{id,b,i->b}.collect(),GATHER.out.primary.map{id,b,i->i}.collect(),ut)
+            fullPool = ua
+            nativeBin = ut
+            membership = BIN.out[1].first()
+            WEIGHT(GATHER.out.places,BIN.out[0].first(),file("$projectDir/target_placements.cpp"),file("$projectDir/audit.cpp"))
             def original = refs.filter{a,t->a=='O'}.map{a,t->tuple(a,t,[get.call('119_50.bam')])}
             def pooled = WEIGHT.out[0].collect().combine(ut).map{x,y,z,t->tuple('U',t,[x,y,z])}
             jobs = original.mix(pooled)
-        } else error 'Choose raw, unmerged, assigned or verify'
+        } else error 'Choose raw, unmerged, assigned, recruit or verify'
         POLISH(jobs,file("$projectDir/recover.cpp"))
+        if(runRecruit) guide = POLISH.out[0].filter{a,t->a=='O'}.map{a,t->t}.first()
+    }
+    if(runRecruit){
+        RECRUIT(fullPool,guide,nativeBin,membership,file("$projectDir/recruit.cpp"))
+        LONG_POOL(nativeBin,RECRUIT.out[0],RECRUIT.out[1],RECRUIT.out[3],RECRUIT.out[2],file("$projectDir/combine.R"))
     }
 }

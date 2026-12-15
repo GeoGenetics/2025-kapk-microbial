@@ -52,3 +52,24 @@ From the extracted Section-5-selection folder, use the following commands. The v
     Rscript plot-section5.R
 
 The chaos profile uses HyperQueue for CPU tasks and Slurm for BIN. Use it with a configured shared work directory and available workers. For a graph-only test, use a local test config with a local BIN executor, -stub-run and a new dedicated --outdir. The stubs create empty files and must never be treated as results.
+
+## Recruiting missing sequence from the pooled assembly
+
+The raw and unmerged routes now run RECRUIT after the native partition is confirmed and the 119_50 guide has been polished. LONG_POOL combines the source sequences for exploratory analysis. The assigned-BAM and verification routes still work with only the native bin FASTAs. To reproduce recruitment without rebuilding the assemblies, stage these four inputs and use a new output directory.
+
+| Staged filename | Source |
+|---|---|
+| O.callable.fa | Frozen AMBER-polished 119_50 guide |
+| U.assembly.fa | Original 489-contig AMBER partition before polishing |
+| pool.fa | Whole long-unmerged MEGAHIT co-assembly from S13, S16 and S17 |
+| bin_confidence.tsv | AMBER assignment table from that same co-assembly |
+
+    nextflow run "$WF/main.nf" --start recruit --inputs "$INPUTS" --outdir "$PWD/refinement"
+
+This route requires MUMmer 4 (tested with nucmer 4.0.1), a C++17 compiler and R with Cairo. It runs on CPU. The assembly and target hashes, complete AMBER table, eligible contig lengths and exact membership of the native target are checked before results are accepted. The staged table used here has SHA-256 d61d9f2113351f913ec4268be11c2dfa35e9dc3d17eec198eb851183f2939050. A renumbered target is recognized from its membership.
+
+The guide is used only to locate sequence. NUCMER runs with --maxmatch and default clustering on the pooled assembly. For each identity threshold (90%, 92%, 95%) alignments must cover at least 200 pairs of called bases. Delta indels and N calls are excluded from coverage. At each threshold the native reference coverage is recalculated first. A candidate must have one passing hit, cover at least 80% of its own length with called pairs and supply at least 200 additional reference positions without a competing passing hit. Contigs assigned to another bin are never included. Positions covered by more than one candidate count once. Uniqueness here is conditional on the guide and filters. It is not a taxonomic assignment. The 90% screen is the inclusive exploratory set. These are screening choices, distinct from the read identity filter.
+
+The output directory recruitment contains one combined raw FASTA, KapK-Long-pool.exploratory.fa, and a single plot. The provenance table retains the original assignment for every contig. candidates.fa contains just the additions for auditing. candidates.tsv records the qualifying outside hits with novel coverage and reasons for exclusions. regions.tsv reports coverage per guide contig, summary.tsv repeats the complete calculation at each threshold and recruitment.sha256 identifies the inputs and intermediate files. The parallel aligner may reorder delta blocks. C++ sorts alignments before generating candidate files.
+
+No bases from 119_50 enter the combined assembly. The combined set is unpolished and may include variants from related lineages or overlapping fragments. The screen selects on similarity to 119_50, so it cannot establish which reference is closer, estimate a rate or corroborate stasis independently. Keep the two frozen polished MAGs and the BEAST alignment unchanged. New linkage evidence, independent coverage, contamination and marker checks and a fresh polish would be needed before replacing a tree input.

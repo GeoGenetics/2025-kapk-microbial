@@ -197,18 +197,19 @@ panelTree <- function(){
     l(xx,15.4,en,15.4,ink,.65)
     for(i in ids)band(xx,Y(i),calls[z$name[i],ix],.258,3.72,pal)
  }
- t(175.5,9.6,"Local",6.5,ink,.5,2);t(175.5,13.2,"pattern",6.5,ink,.5,2)
+ t(175.5,9.6,"Source",6.5,ink,.5,2);t(175.5,13.2,"locus",6.5,ink,.5,2)
  l(170,15.4,181,15.4,ink,.65)
  for(i in ids){
    stat <- if(i==o)"A" else if(i==u)"No result" else status[match(i,tips)]
-   if(stat=="No result")t(175.5,Y(i),"–",8,grey,.5)
-   else if(stat=="A")t(175.5,Y(i),"A",7.2,A,.5,2)
+   if(i==o){t(173,Y(i),"A",7.2,A,.5,2); t(177,Y(i),"B†",7.2,B,.5,2)}
+   else if(i==u)t(175.5,Y(i),"B†",7.2,B,.5,2)
+   else if(stat=="No result")t(175.5,Y(i),"–",8,grey,.5)
    else t(175.5,Y(i),if(stat=="Exact")"B" else "B*",7.2,B,.5,2)
  }
  key(86,101,O,"119_50 base");key(109,101,U,"Long base")
  key(132,101,other,"Other");key(147,101,missing,"Uncalled")
- t(86,105.7,"Groups refer to bases observed in 17 modern genomes",6.5,grey)
- t(177,105.7,"B*   near match",6.45,B,1)
+ t(86,105.7,"Groups refer to bases observed in the 17 modern genomes",6.5,grey)
+ t(86,109.5,"†   Source assembly only, excluded from clock       *   Near match",6.3,grey)
 }
 
 panelLocal <- function(){
@@ -227,7 +228,7 @@ panelLocal <- function(){
  l(X(m$Opos[5]),131.5,X(m$Opos[37]),131.5,grey,.65,lty=3)
  l(X(m$Opos[seen]),130,X(m$Opos[seen]),133,B,.84)
  r(56.4,129.8,80,133.3,"white");t(68,131.5,"215 bp unread",6.5,grey,.5)
- key(26,137.4,A,"A  (119_50)");key(48,137.4,B,"B  (unbinned)");key(75,137.4,"#757B7B","Mixed")
+ key(26,137.4,A,"Pattern A");key(48,137.4,B,"Pattern B");key(75,137.4,"#757B7B","Mixed")
  for(i in 1:4){
     d <- subset(links,sample==libs[i])
     d <- d[order(d$pos1),]
