@@ -28,14 +28,14 @@ for(i in seq_along(blocks)){
  b <- blocks[[i]]
  if(i%in%c(3,6,9)){newPage(); y <- 17}
  head <- flow(sub("^## ","",b[1]),1.01,2)
- pp <- lapply(b[-1][nzchar(b[-1])],function(p)flow(gsub("**","",p,fixed=TRUE),.91,1))
- h <- 5.3*length(head)+1.4+sum(lengths(pp))*4.35+length(pp)*2
+ pp <- lapply(b[-1][nzchar(b[-1])],function(p)flow(gsub("**","",p,fixed=TRUE),.88,1))
+ h <- 5.15*length(head)+1.4+sum(lengths(pp))*4.08+length(pp)*2
 
  stopifnot(y+h<226)
- for(s in head){text(7,y,s,font=2,adj=0,cex=1.01);y <- y+5.3}
+ for(s in head){text(7,y,s,font=2,adj=0,cex=1.01);y <- y+5.15}
  y <- y+1.4
  for(p in pp){
-   for(s in p){text(7,y,s,cex=.91,adj=0,col="#262928");y <- y+4.35}
+   for(s in p){text(7,y,s,cex=.88,adj=0,col="#262928");y <- y+4.08}
    y <- y+2
  }
  y <- y+5.5

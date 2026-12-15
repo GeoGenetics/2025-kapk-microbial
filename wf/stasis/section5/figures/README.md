@@ -15,3 +15,11 @@ For the optional BAM-index replay, use samtools and the original tab-delimited m
 The frozen 293,676-site alignment is inputs/Uboth.fa. Its SHA-256 is 7daaa7489385329dfd0a0caf311624e75a52ab761761591a483d9eee62b27e0f. The 318 variable positions are stored in inputs/differences.tsv. The top-level differences.tsv instead contains all pairwise distances. The support screen in S9 is for the combined assembly. The additional contigs have no inferred tip ages. Keep the unpolished exploratory FASTA outside the clock analysis.
 
 For input provenance see inputs/sources.tsv, recruitment/recruitment.sha256 and the data tables in tables/. The existing calibrated tree and source runs are inherited from the verified Section 5 selection. The table for the modern locus reports the paired length, mismatch and gap counts for A and B independently. Archived recruitment scripts are provided under recruitment/ for traceability. Run the full workflow from the local reviews-2 checkout.
+
+## Pairwise identity and data attribution
+
+The main figure shows skani ANI and reference aligned fraction against KapK 119_50 (bin_32). AF uses bin_32 as the denominator, irrespective of row. The self-comparison is omitted. ANI-to-bin32.tsv records both aligned fractions for all 18 comparisons. Run ani.sh with skani 0.2.2 from the package directory to check the hashes of all 19 input FASTAs and reproduce inputs/ani.tsv. This step is included in render.sh.
+
+Panel e is a new marker analysis of the public Alaskan RNA data of Romanowicz et al. (2021), Soil Systems 5, 17. See https://doi.org/10.3390/soilsystems5010017 and BioProject PRJNA666429. inputs/alaska-metadata.tsv contains the 12 run accessions and original sample titles. The R code matches each library by accession and checks sample identity, habitat, time, replicate and sequencing depth. Panel d uses public soil DNA run SRR10489834. No source-paper plot was imported.
+
+The private package includes sequence files. Keep this archive local until an explicit release decision.

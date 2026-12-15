@@ -26,8 +26,8 @@ lab <- function(x,y,s,size=7,cc=ink,adj=0,font=1)text(x,y,s,col=cc,cex=size/10,a
 draw10 <- function(){
  par(mar=rep(0,4),xaxs="i",yaxs="i",xpd=NA)
  plot.new();plot.window(c(0,183),c(138,0))
- lab(1,4,"A",10.5,font=2);lab(7,4,"Substitution tree and sampling locations",8.35,font=2)
- lab(122,4,"B",10.5,font=2);lab(128,4,"Excess mismatches to Long pool",8.15,font=2)
+ lab(1,4,"a",10.5,font=2)
+ lab(122,4,"b",10.5,font=2)
  lab(68,12,"Genome",7,font=2);lab(96,12,"Location",7,font=2)
  lab(123,12,"All sites",6.6);points(121,12,pch=16,cex=.65,col=ink)
  lab(141,12,"Transversions",6.6);points(139,12,pch=1,cex=.65,col=U)

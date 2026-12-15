@@ -6,8 +6,9 @@ black <- "#272A2A"; soft <- "#E7E8E6"
 cols <- c(O,U); hue <- c(A,B); margin <- "#737777"
 models <- c("L","OL","F27","F54")
 modelNames <- c("Fixed, shared","Fixed, separate","Free to 2.7 Ma","Free to 5.4 Ma")
-panel <- function(x,y,id,label){
- letter(x,y,id);t(x+6,y,label,8.35,ink,0,2)
+panel <- function(x,y,id,label=NULL){
+ letter(x,y,id)
+ if(!is.null(label))t(x+6,y,label,7.35,ink,0,1)
 }
 scaleTo <- function(from,to)function(x)to[1]+(x-from[1])*diff(to)/diff(from)
 # Physical coordinates in millimetres. Axes and points are vectors in the PDF.
@@ -40,7 +41,7 @@ ends <- subset(tab("insert-ends"),library=="pooled" & ref=="assembly" & quality=
 stopifnot(nrow(ends)==8,all(ends$events<=ends$opp))
 prep <- subset(tab("all-extracts"),bin=="O" & band=="all" & library=="pool")
 sheets(1,144,function(){
- panel(1,4,"A","Terminal substitutions by library")
+ panel(1,4,"A")
  key(101,4,O,"5′ C → T");key(120,4,U,"3′ G → A")
  l(142,4,148,4,grey,.85,lty=2);t(149,4,"Reciprocal change",6.6)
  for(i in 1:4){
@@ -58,8 +59,8 @@ sheets(1,144,function(){
     }
  }
  t(97,64,"Distance from fragment end (bases)",7.25,ink,.5)
- panel(1,75,"B","KapK 119_50 by extraction")
- panel(95,75,"C","KapK Long pool by insert length")
+ panel(1,75,"B","KapK 119_50")
+ panel(95,75,"C","KapK Long pool")
  key(15,82,"#999C99","All");key(29,82,U,"Picard");key(45,82,O,"EM and Picard")
  ax <- axes(14,89,73,37,c(.45,6.55),c(18,26),1:6,seq(18,26,2),ylab="End mismatches (%)",xl=rep(c("M","P"),3))
  for(j in 1:3){
@@ -93,8 +94,8 @@ al <- tab("Alleles"); names(al)[6:8] <- c("or","low","high")
 wp <- subset(tab("Within-pairs"),sample=="all" & subset=="primary" & route=="P")
 stopifnot(nrow(wp)==2,all(al[[1]]==c("bin_93","bin_32")),identical(wp$target,c("U","O")))
 sheets(2,144,function(){
- panel(1,4,"A","KapK Long pool contig lengths")
- panel(95,4,"B","Coverage along the 119_50 assembly")
+ panel(1,4,"A")
+ panel(95,4,"B")
  ticks <- c(.5,1,2,4,8,16)
  ax <- axes(15,13,70,43,log2(c(.45,25)),c(0,360),log2(ticks),seq(0,300,100),
             "Contig length (kb)","Contigs",xl=ticks)
@@ -113,8 +114,8 @@ sheets(2,144,function(){
  meanCov <- sum(reg$covered*reg$callable)/sum(reg$callable)*100
  l(109,ax$y(meanCov),179,ax$y(meanCov),ink,.85,lty=2)
  t(178,ax$y(meanCov)-3,sprintf("%.1f%%",meanCov),7,ink,1)
- panel(1,76,"C","Long allele by library fraction")
- panel(95,76,"D","Insert length by allele")
+ panel(1,76,"C")
+ panel(95,76,"D")
  key(14,84,U,"Unmerged");key(38,84,"#A3AAAC","Merged")
  t(98,84,"Mapping target",6.8,grey);t(177,84,"Informative pairs",6.8,grey,1)
  ax <- axes(15,91,69,39,c(.5,2.5),c(0,100),1:2,seq(0,100,25),"Mapping target","Long allele (%)",xl=c("Long pool","119_50"))
@@ -134,8 +135,8 @@ sheets(2,144,function(){
 
 sheets(3,197,function(){
 
- letter(1,4,"A");t(7,4,"Pairwise sequence divergence",8.6,font=2)
- letter(105,4,"B");t(111,4,"Modern calls at the 318 sites",8.35,font=2)
+ letter(1,4,"A")
+ letter(105,4,"B")
  D <- matrix(NA,19,19,dimnames=list(tiporder,tiporder))
  for(i in 1:nrow(d))D[d$a[i],d$b[i]] <- D[d$b[i],d$a[i]] <- d$perkb[i]
  ramp <- colorRampPalette(c("#163E52","#358798","#8DBEB6","#F5E9B9","#DC895A","#8E3226"),space="Lab")(256)
@@ -177,8 +178,7 @@ sheets(3,197,function(){
  t(107,46,"Modern genomes with a call",7,ink,.5,srt=90)
  for(i in seq(0,140,35))t(116+.30*i,79,i,6.6,ink,.5)
  t(136.5,84,"Number of sites",7.1,ink,.5)
- t(107,92,sprintf("One reference omitted, %d–%d sites retain both.",min(drop$both),max(drop$both)),6.7,grey)
- letter(1,103,"C");t(7,103,"Differences from each modern genome",8.4,font=2)
+ letter(1,103,"C")
 
 
  key(32,110,O,"KapK 119_50");key(59,110,U,"KapK Long pool")
@@ -197,7 +197,7 @@ sheets(3,197,function(){
  t(63,190,"Differences per kb (log scale)",7.2,ink,.5)
  X <- function(q)130+(q+3)*7
 
- panel(105,103,"D","Ancestral states at variable sites")
+ panel(105,103,"D","Ancestral calls")
  key(108,112,O,"119_50");key(127,112,U,"Long");key(142,112,missing,"Unresolved")
  anc <- subset(tab("ancestral-calls"),panel=="full17")
  stopifnot(all(anc$total==c(318,63,23)),all(anc$other==0))
@@ -225,7 +225,7 @@ sheets(4,196,function(){
  modelHead()
  for(i in 1:4){
     x0 <- 1+92*((i-1)%%2);y0 <- 12+59*((i-1)%/%2)
-    panel(x0,y0,LETTERS[i],c("119_50 fixed at 1.92 Ma, shared rate","119_50 fixed at 1.92 Ma, separate rates","Both ages free to 2.7 Ma","Both ages free to 5.4 Ma")[i])
+    panel(x0,y0,LETTERS[i],c("119_50 fixed, shared rate","119_50 fixed, separate rates","Both ages free to 2.7 Ma","Both ages free to 5.4 Ma")[i])
     d <- subset(histdata,model==models[i])
     mx <- if(i==4)5.4 else 2.7
     ymax <- c(1.2,1.2,.7,.35)[i]
@@ -242,11 +242,11 @@ sheets(4,196,function(){
        lines(xx,yy,col=cols[k],lwd=if(mode0=="data")1.05 else .86,lty=if(mode0=="data")1 else 2)
     }
  }
- panel(1,132,"E","Age difference between the two reconstructions")
- panel(97,132,"F","Probability that the Long pool is younger")
+ panel(1,132,"E")
+ panel(97,132,"F")
  key(25,140,margin,"Effective prior");key(54,140,ink,"Posterior")
  ax <- axes(25,146,62,36,c(-3,4),c(.5,4.5),-3:4,4:1,"119_50 minus Long pool (Myr)",yl=modelNames,grid=FALSE)
- bx <- axes(122,146,56,36,c(0,100),c(.5,4.5),seq(0,100,25),4:1,"Probability (%)",yl=modelNames,grid=FALSE)
+ bx <- axes(122,146,56,36,c(0,100),c(.5,4.5),seq(0,100,25),4:1,"P(Long pool younger), %",yl=modelNames,grid=FALSE)
  l(ax$x(0),146,ax$x(0),182,grey,.65,lty=3);l(bx$x(50),146,bx$x(50),182,grey,.65,lty=3)
  for(i in 1:4){
    g <- dd[dd$model==models[i],]; g <- g[match(c("prior","data"),g$mode),]
@@ -258,7 +258,7 @@ sheets(4,196,function(){
 })
 
 sheets(5,168,function(){
- panel(1,4,"A","Chronograms under four calibration models")
+ panel(1,4,"A")
  Y <- function(i)18+(19-z$y[i])*3.8
  lbl <- sub("^spire_mag_","SPIRE ",z$name)
  lbl[c(o,u)] <- c("KapK 119_50","KapK Long pool")
@@ -287,8 +287,8 @@ sheets(5,168,function(){
     t(X(c(0,2,4,6)),93,c(0,2,4,6),6.5,ink,.5)
  }
  t(105,98,"Time before present (Ma)",7.25,ink,.5)
- panel(1,107,"B","Terminal branch length")
- panel(95,107,"C","Rate relative to background")
+ panel(1,107,"B")
+ panel(95,107,"C")
  key(118,4,O,"KapK 119_50");key(144,4,U,"KapK Long pool")
  ax <- axes(24,115,62,38,c(0,850),c(.5,4.5),seq(0,800,200),4:1,"Substitutions per Mb",yl=modelNames,grid=FALSE)
  bx <- axes(118,115,60,38,log10(c(.04,8)),c(.5,4.5),log10(c(.05,.1,.25,.5,1,2,5)),4:1,
@@ -305,8 +305,8 @@ sheets(5,168,function(){
  }
 })
 sheets(6,157,function(){
- panel(1,4,"A","Protein divergence in 136 modern pairs")
- panel(94,4,"B","Modern minus KapK divergence")
+ panel(1,4,"A")
+ panel(94,4,"B")
  pp <- subset(tab("modern-pairs"),panel=="full17")
  dx <- 1000*pp$kapk_aa/pp$codons;dy <- 1000*pp$modern_aa/pp$codons
  near <- abs(pp$modern_4d-pp$kapk_4d)<=.25*pp$kapk_4d
@@ -315,21 +315,21 @@ sheets(6,157,function(){
  ratio <- pp$modern_4d/pp$kapk_4d
  delta <- dy-dx
  ax <- axes(15,17,69,46,log2(c(.5,20)),c(-1.5,20),log2(c(.5,1,2,4,8,16)),seq(0,20,5),
-       "Fourfold divergence ratio (modern / KapK)","Difference per 1,000 codons",xl=c(.5,1,2,4,8,16))
+       "Fourfold divergence ratio (modern / KapK)","Modern minus KapK per 1,000 codons",xl=c(.5,1,2,4,8,16))
  l(ax$x(log2(c(.75,1.25))),17,ax$x(log2(c(.75,1.25))),63,U,.65,lty=2)
  pt(ax$x(log2(ratio[!near])),ax$y(delta[!near]),"#85918F",.55,21,"white")
  pt(ax$x(log2(ratio[near])),ax$y(delta[near]),U,.58,21,adjustcolor(U,.55))
  key(119,11,ink,"Amino acid");key(146,11,A,"Fourfold")
- ax <- axes(119,17,59,46,c(-1.5,11),c(.5,3.5),seq(0,10,2),3:1,"Difference per 1,000 sites",yl=c("17 genomes","15 genomes","14 genomes"),grid=FALSE)
+ ax <- axes(119,17,59,46,c(-1.5,11),c(.5,3.5),seq(0,10,2),3:1,"Modern minus KapK per 1,000 sites",yl=c("17 genomes","15 genomes","14 genomes"),grid=FALSE)
  l(ax$x(0),17,ax$x(0),63,grey,.7,lty=2)
  for(i in 1:3)for(j in 1:2){
     f <- subset(tab("paired-contrasts"),panel==c("full17","near15","trim14")[i]&subset=="all"&measure==c("protein","fourfold")[j])
     stopifnot(nrow(f)==1,f$low>=-1.5,f$high<=11)
     interval(ax$x,ax$y(4-i)+c(-1.9,1.9)[j],f$delta_1000,f$low,f$high,c(ink,A)[j])
  }
- panel(1,82,"C","Fourfold-matched protein contrasts")
- panel(94,82,"D","Changes in aligned coding regions")
- ax <- axes(25,94,58,47,c(-.75,1.4),c(.5,3.5),c(-.5,0,.5,1),3:1,"Difference per 1,000 codons",yl=c("All regions","Omit five","Omit six"),grid=FALSE)
+ panel(1,82,"C","Fourfold-matched pairs")
+ panel(94,82,"D")
+ ax <- axes(25,94,58,47,c(-.75,1.4),c(.5,3.5),c(-.5,0,.5,1),3:1,"Modern minus KapK per 1,000 codons",yl=c("All regions","Omit five","Omit six"),grid=FALSE)
  l(ax$x(0),94,ax$x(0),141,grey,.75,lty=2)
  f <- head(tab("matched-robustness"),3)
  stopifnot(all(f$pairs==34))
@@ -361,7 +361,7 @@ for(sam in c("S13","S16","S17"))for(extract in c("short","bulk","long"))for(meth
 }
 tabout(allEffects,"marker-support")
 sheets(7,164,function(){
- panel(1,4,"A","Physical linkage along the translation locus")
+ panel(1,4,"A")
  key(104,4,A,"Pattern A");key(129,4,B,"Pattern B");key(154,4,"#D1D1D1","No footprint")
  for(i in 1:3){
    x <- 33+(i-1)*50
@@ -394,7 +394,7 @@ sheets(7,164,function(){
     band(xx,97,1:9,7.3,3.2,pal0)
     t(xx+(.5+0:8)*7.3,101.5,c(0,1,2,"3–4","5–8","9–16","17–32","33–64",">64"),5.85,ink,.5)
  }
- panel(1,112,"B","An S13 insert spanning the locus")
+ panel(1,112,"B")
  x <- scaleTo(c(264,681),c(32,179))
  t(29,122,"Insert",6.9,ink,1)
  l(x(264),122,x(681),122,grey,.8,lty=2)
@@ -413,8 +413,8 @@ sheets(7,164,function(){
 })
 
 sheets(8,166,function(){
- panel(1,4,"A","Local alignments to modern genomes")
- panel(95,4,"B","Screening modern DNA and RNA")
+ panel(1,4,"A")
+ panel(95,4,"B","Public DNA and RNA")
  ord <- match(tiporder[!tiporder%in%c("original","long_unmerged")],audit$reference)
  te <- audit[ord,]; nm <- sub("^spire_mag_","SPIRE ",te$reference)
  alt <- subset(tract,target=="main" & reference%in%te$reference)
@@ -457,7 +457,7 @@ sheets(8,166,function(){
    }
  }
  t(c(126,149,172),88,c("≥2 sites","+ transversion","+ spacing"),6.45,ink,.5)
- panel(1,98,"C","Expression in Alaskan soil mesocosms")
+ panel(1,98,"C","Public RNA, Romanowicz et al. (2021)")
  key(89,98,B,"Wet sedge");key(113,98,A,"Tussock")
  for(k in 1:3){pt(138+14*(k-1),98,ink,.62,c(21,22,24)[k]);t(140+14*(k-1),98,c("0 h","4 h","24 h")[k],6.4)}
  mh <- unique(eco$soil)
@@ -479,7 +479,7 @@ mapped <- tab("mapped")
 stopifnot(nrow(mapped)==1063,identical(pool$bp,mapped$bp[match(pool$contig,mapped$contig)]),
           all(colSums(mapped[3:5]>0)==c(1061,1063,1059)),sum(rowSums(mapped[3:5]>0)==3)==1057)
 sheets(9,148,function(){
- panel(1,4,"A","Mapped records across the pooled sequence set")
+ panel(1,4,"A")
  pt(139,4,O,.92,23,"white");t(142,4,"k119_180625",6.8)
  x <- log10(1+1000*as.matrix(mapped[,3:5])/mapped$bp)
  for(k in 1:3){
@@ -492,8 +492,8 @@ sheets(9,148,function(){
     pt(ax$x(f[1]),ax$y(f[2]),O,.93,23,"white")
  }
  t(91,69,"log10 (1 + mapped records per kb)",7.25,ink,.5)
- panel(1,80,"B","Recurrence across 53 modern genomes")
- panel(94,80,"C","Sensitivity to alignment coverage")
+ panel(1,80,"B","53 modern genomes")
+ panel(94,80,"C")
  rec0 <- subset(tab("recurrence"),genomes==53)
  d1 <- rec0[match(c("all","transversion","multiple_U_libraries","tv_multiple"),rec0$filter),]
  stopifnot(all(d1$both==c(130,53,7,3)))

@@ -146,7 +146,7 @@ stopifnot(nrow(dd)==8,all(dd$low_gap<0 & dd$high_gap>0))
 ink <- "#1F2223"; grey <- "#555B5B"; faint <- "#DDE1DF"
 O <- "#9F4435"; U <- "#347A8D"; A <- "#725796"; B <- "#218369"
 other <- "#E6AE39"; missing <- "#E5E5E3"; pal <- c(O,U,other,missing)
-letter <- function(x,y,id) t(x,y,id,10.5,ink,0,2)
+letter <- function(x,y,id) t(x,y,tolower(id),10.5,ink,0,2)
 key <- function(x,y,c,txt,size=7){
  r(x,y-1.08,x+2.25,y+1.08,c)
  t(x+3.45,y,txt,size)
@@ -157,14 +157,35 @@ band <- function(x,y,val,w,h,cc){
  end <- cumsum(runs$lengths)
  r(x+(end-runs$lengths)*w,y-h/2,x+end*w+.012,y+h/2,cc[runs$values])
 }
+# The two AFs are directional. The displayed AF always uses bin_32 as denominator.
+ani <- read("ani")
+ani$tip <- sub("[.]fa$","",basename(ani$Query_file))
+stopifnot(nrow(ani)==18,!anyDuplicated(ani$tip),setequal(ani$tip,z$name[c(tips,u)]),
+          all(basename(ani$Ref_file)=="original.fa"),all(ani$Ref_name=="k141_69744"),
+          all(ani$Align_fraction_ref>0 & ani$Align_fraction_ref<=100),
+          all(ani$Align_fraction_query>0 & ani$Align_fraction_query<=100),
+          all(ani$ANI>0 & ani$ANI<=100))
+focal <- ani[ani$tip=="long_unmerged",]
+stopifnot(focal$ANI==99.51,focal$Align_fraction_ref==18.94,focal$Align_fraction_query==39.51)
+ani <- ani[order(match(ani$tip,z$name[ids])),]
+write.table(ani[,c("tip","ANI","Align_fraction_ref","Align_fraction_query")],
+            "ANI-to-bin32.tsv",quote=FALSE,sep="\t",row.names=FALSE)
+meta <- read("alaska-metadata")
+meta <- meta[match(eco$run,meta$run),]
+stopifnot(nrow(meta)==12,!anyNA(meta$run),!anyDuplicated(meta$run),
+          all(meta$project=="PRJNA666429"),all(eco$spots==meta$spots),
+          all(meta$title==paste("MT",eco$sample,eco$soil,eco$time,eco$rep,sep=".")))
+
 panelTree <- function(){
  letter(1,3.8,"A")
- t(7,3.8,"Conditional chronogram",8.6,font=2)
- letter(85,3.8,"B")
- t(91,3.8,"318 differences in 293,676 aligned bases",8.6,font=2)
- X <- function(q)4+(4-q)*11.5
+ letter(99,3.8,"B")
+ X <- function(q)3+(4-q)*9.25
  Y <- function(i)19+(19-z$y[i])*4.25
- t(52.4,12.7,"Genome",7.1,font=2)
+ t(42,12.7,"Genome",7.1,font=2)
+ t(85.3,6.7,"vs bin_32",6.55,ink,.5)
+ l(74,9,96.7,9,ink,.58)
+ t(c(79.4,91.3),12.7,c("ANI (%)","AF (%)"),6.4,ink,.5,2)
+ l(74,15.4,96.7,15.4,ink,.58)
  for(i in 0:4)l(X(i),16.6,X(i),98,if(i==0)"#C9CDCA" else faint,.6,lty=3)
  for(i in setdiff(z$id,c(root,og,crown))) {
     p <- z$parent[i]
@@ -175,7 +196,10 @@ panelTree <- function(){
  labels[c(o,u)] <- c("KapK 119_50 (bin_32)","KapK Long pool (bin_93)")
  for(i in ids){
     cc <- if(i==o)O else if(i==u)U else ink
-    t(52.4,Y(i),labels[i],if(i%in%c(o,u))6.25 else 6.55,cc,0,if(i%in%c(o,u))2 else 1)
+    t(42,Y(i),labels[i],if(i%in%c(o,u))6.25 else 6.55,cc,0,if(i%in%c(o,u))2 else 1)
+    j0 <- match(z$name[i],ani$tip)
+    vals <- if(i==o)c("–","–") else sprintf("%.2f",c(ani$ANI[j0],ani$Align_fraction_ref[j0]))
+    t(c(79.4,91.3),Y(i),vals,6.5,cc,.5,if(i==u)2 else 1)
  }
  dot(X(ages[o]),Y(o),O,.68,15)
  t(X(ages[o])+2,Y(o),"1.92",6.4,O,0,2)
@@ -184,18 +208,18 @@ panelTree <- function(){
  t(X(ages[u])+1.7,Y(u)-.45,"1.66",6.4,U,0,2)
  l(X(4),98,X(0),98,ink)
  for(i in 0:4){l(X(i),98,X(i),99,ink);t(X(i),101,i,6.6,ink,.5)}
- t(27.5,105.5,"Time before present (Ma)",7.4,ink,.5)
+ t(21.5,105.5,"Time before present (Ma)",7.4,ink,.5)
  dot(6,9.3,O,.62,15);t(8.5,9.3,"Fixed age",6.55)
  l(5,13.3,9,13.3,U,1.35);dot(7,13.3,U,.58)
  t(10.5,13.3,"Median and 95% HPD",6.55)
- st <- c(86,86+179*.258+1.05,86+242*.258+2.10)
+ st <- c(100,100+179*.207+1.05,100+242*.207+2.10)
  for(k in 1:3){
     ix <- idx[group[idx]==k]
-    xx <- st[k]; en <- xx+length(ix)*.258
-    t((xx+en)/2,9.6,c("119_50 only","Both","Long only")[k],6.6,ink,.5,2)
+    xx <- st[k]; en <- xx+length(ix)*.207
+    t((xx+en)/2,9.6,c("119_50 only","Both","Long only")[k],6.25,ink,.5,2)
     t((xx+en)/2,13.2,length(ix),6.6,ink,.5)
     l(xx,15.4,en,15.4,ink,.65)
-    for(i in ids)band(xx,Y(i),calls[z$name[i],ix],.258,3.72,pal)
+    for(i in ids)band(xx,Y(i),calls[z$name[i],ix],.207,3.72,pal)
  }
  t(175.5,9.6,"B sites",6.5,ink,.5,2);t(175.5,13.2,"of 48",6.5,ink,.5)
  l(170,15.4,181,15.4,ink,.65)
@@ -203,14 +227,14 @@ panelTree <- function(){
    n <- if(i==o)sum(m[["119_50_short"]]!="N") else if(i==u)sum(m$long_unmerged!="N") else audit$matched_markers[match(z$name[i],audit$reference)]
    t(175.5,Y(i),ifelse(is.na(n),"–",n),6.8,ifelse(is.na(n),grey,B),.5,ifelse(i%in%c(o,u),2,1))
  }
- key(86,101,O,"119_50 base");key(109,101,U,"Long base")
- key(132,101,other,"Other");key(147,101,missing,"Uncalled")
- t(86,105.7,"Columns grouped by bases found in 17 modern genomes.",6.5,grey)
- t(86,109.5,"B sites count local matches in the source assemblies.",6.5,grey)
+ key(100,102,O,"119_50 base");key(123,102,U,"Long base")
+ key(145,102,other,"Other");key(160,102,missing,"Uncalled")
+ t(42,102,"AF, aligned fraction of bin_32",6.6,grey)
+ t(100,106.5,"B sites in source assemblies",6.55,B)
 }
 
 panelLocal <- function(){
- letter(1,114,"C"); t(7,114,"Linked variants in Kap København sediment DNA",8.35,font=2)
+ letter(1,114,"C")
  X <- function(p)26+84*(p-19117)/336
  x0 <- X(19117); x1 <- X(19453)
  L <- X(features$end[1]); H <- X(features$start[2])
@@ -254,8 +278,9 @@ panelLocal <- function(){
  t(68,207.5,"Position on k141_72789 (bp)",7.25,ink,.5)
 }
 panelEco <- function(){
- letter(116,114,"D");t(122,114,"Soil DNA",8.35,font=2)
- t(122,120.3,"Chersky, Siberia",7)
+ letter(116,114,"D")
+ t(122,114.4,"Public soil DNA, Chersky",7.05)
+ t(122,119,"SRR10489834",6.55,grey)
  for(i in 1:2){
     y <- 126+5.4*(i-1)
     t(131,y,c("A-like","B-like")[i],6.7,c(A,B)[i],1,2)
@@ -263,9 +288,10 @@ panelEco <- function(){
     t(135+dna[i]*.48,y,dna[i],7,ink)
  }
  t(154,137.3,"Matching read pairs",7.1,ink,.5)
- letter(116,146,"E");t(122,146,"Tundra RNA",8.35,font=2)
- t(122,152,"Alaska",7)
- key(145,152,A,"A-like");key(163,152,B,"B-like")
+ letter(116,144,"E")
+ t(122,144.4,"Public RNA, Toolik Lake, Alaska",7.05)
+ t(122,148.5,"Reanalysis of Romanowicz et al. (2021)",6.55,grey)
+ key(132,153,A,"A-like");key(154,153,B,"B-like")
  YY <- function(v)192-4*v
  for(k in 1:2){
    x <- 126.5+(k-1)*29
@@ -289,7 +315,7 @@ panelEco <- function(){
    t(x+12.3,207.5,paste0(sum(mat[(k-1)*6+1:6,2]>0),"/6 B-like"),6.85,B,.5,2)
  }
  t(117.6,177,"Matches per 10 million pairs",7,ink,.5,srt=90)
- t(153.5,201,"Incubation time (h)",7.15,ink,.5)
+ t(153.5,201,"Time after rainfall (h)",7.15,ink,.5)
 }
 render <- function(stem,height,draw){
  for(device in c("pdf","svg")){

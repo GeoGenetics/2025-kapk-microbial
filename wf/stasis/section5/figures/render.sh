@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export TMPDIR="$PWD"
+./ani.sh
 Rscript --vanilla breadth.R candidates.zip
 Rscript --vanilla sensitivity.R
 Rscript --vanilla supplement.R
