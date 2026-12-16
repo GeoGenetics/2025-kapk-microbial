@@ -74,6 +74,22 @@ int main(int argc,char** argv) {
     auto raw=read_fasta(legacy ? string(argv[1])+"/genomes/raw.fa" : argv[3],raw_order);
     if(raw.size()!=genome.size()) throw runtime_error("raw contig count mismatch");
     for(auto& k:order) if(raw.at(k).size()!=genome.at(k).size()) throw runtime_error("raw length mismatch");
+    // Current AMBER makes the pooled decision once. Do not recover a
+    // rejected site again with the legacy three-library rule below.
+    const string dir=pol+"samples/"+sample+"/";
+    const string strict=dir+sample+"_strict_masked.fa";
+    ifstream native_log(dir+"mixed_library_recovery.tsv");
+    ifstream strict_file(strict);
+    if(bool(native_log)!=bool(strict_file)) throw runtime_error("incomplete native recovery outputs");
+    const bool native=bool(native_log);
+    map<string,string> strict_seq;
+    if(native) {
+        vector<string> names;
+        strict_seq=read_fasta(strict,names);
+        if(names!=order) throw runtime_error("strict sequence dictionary mismatch");
+        for(const auto& k:order) if(strict_seq.at(k).size()!=genome.at(k).size())
+            throw runtime_error("strict sequence length mismatch");
+    }
     map<string,size_t> last;
     string id;
     const string bases="ACGT";
@@ -93,6 +109,24 @@ int main(int argc,char** argv) {
         for(auto& lib:libs)
             if(!lib.next() || lib.get("contig")!=id || lib.get("pos")!=pool.get("pos")) throw runtime_error("table alignment");
         ++seen;
+        const bool restored=stoul(pool.get("flags")) & 2048U;
+        if(restored && !native) throw runtime_error("missing native recovery outputs");
+        if(native) {
+            const char prior=strict_seq.at(id).at(pos-1);
+            if(restored) {
+                if(prior!='N' || bases.find(orig)==string::npos || pool.get("genotype_reason")!="PASS")
+                    throw runtime_error("invalid native recovery");
+                ++masked;
+                ++changes;
+                alternate+=raw.at(id).at(pos-1)!=orig;
+                edits<<id<<'\t'<<pos<<'\t'<<raw.at(id).at(pos-1)<<'\t'<<orig<<"\tlibrary_mixed\n";
+            } else if(prior!=orig) throw runtime_error("unreported native recovery");
+            if(orig=='N') {
+                ++masked;
+                unresolved<<id<<'\t'<<pos<<'\t'<<raw.at(id).at(pos-1)<<'\t'<<pool.get("mask_reason")<<'\n';
+            }
+            continue;
+        }
         if(orig!='N') continue;
         ++masked;
         auto retain=[&](){ unresolved<<id<<'\t'<<pos<<'\t'<<raw.at(id).at(pos-1)<<'\t'<<pool.get("mask_reason")<<'\n'; };
@@ -140,6 +174,6 @@ int main(int argc,char** argv) {
         for(size_t j=0;j<genome[key].size();j+=80) out<<genome[key].substr(j,80)<<'\n';
     }
     audit<<"held_library\ttestable\tmajority_agreed\n";
-    for(size_t h=0;h<ids.size();h++) audit<<ids[h]<<'\t'<<tested[h]<<'\t'<<agreed[h]<<'\n';
+    if(!native) for(size_t h=0;h<ids.size();h++) audit<<ids[h]<<'\t'<<tested[h]<<'\t'<<agreed[h]<<'\n';
     cout<<"original_N\trecovered\tdiffer_from_assembly\tremaining_N\n"<<masked<<'\t'<<changes<<'\t'<<alternate<<'\t'<<masked-changes<<'\n';
 }

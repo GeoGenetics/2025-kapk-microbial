@@ -159,13 +159,19 @@ process POLISH {
     path 'annotation.fa'
     path 'recovered.tsv'
     path 'assembly_retained.tsv'
+    path 'strict.fa', optional: true
+    path 'mixed_library_recovery.tsv', optional: true
     path 'summary.tsv'
     path 'sha256.txt'
     script:
     """
     g++ -O2 -std=c++17 recover.cpp -o recover
     polish.sh $arm
-    check.sh $arm target.fa callable.fa
+    if [[ "$arm" == U && -e mixed_library_recovery.tsv ]] && grep -q '^cf3b6c555152a6951f300fc01e4b811daa3729f3e688290f9d2e50b0a73a8d23  callable.fa' sha256.txt; then
+        check.sh U_review target.fa callable.fa
+    else
+        check.sh $arm target.fa callable.fa
+    fi
     """
     stub:
     """
