@@ -50,18 +50,18 @@ draw <- function(){
  par(mar=rep(0,4),xaxs='i',yaxs='i',xpd=NA)
  plot.new();plot.window(c(0,183),c(232,0))
  mark(1,4,'a')
- lab(9,4,'Unpolished assembly',7.3,font=2)
- lab(66,4,'Length (Mb)',7.3,font=2)
- for(i in 1:3)lab(c(125,151,179)[i],4,c('Contigs','Complete (%)','Contam. (%)')[i],7.2,adj=1,font=2)
+ lab(9,4,'Assembly',7.3,font=2)
+ lab(61,4,'Length (Mb)',7.3,font=2)
+ lab(105,4,'Contigs',7.3,adj=1,font=2)
+ lab(141,4,'Raw C / X (%)',7.2,adj=1,font=2)
+ lab(179,4,'Masked C / X (%)',7.2,adj=1,font=2)
  rule(9,8,179)
  y <- c(14,22,30)
  lab(9,y,c('119_50 (bin_32)','Long pool (bin_93)','Expanded long pool'))
- rect(66,y-1.6,66+raw$bp*25/1e6,y+1.6,col=c(O,U,U),border=NA)
- rect(66+(raw$bp-mask$ambiguous)*25/1e6,y-1.6,66+raw$bp*25/1e6,y+1.6,col='#C3CDCF',border=NA)
- for(i in 1:3)lab(c(125,151,179)[i],y,list(num(raw$contigs),sprintf('%.2f',raw$general_pct),sprintf('%.2f',raw$contamination_pct))[[i]],7.2,adj=1)
- rule(66,34,116,gray);segments(66+25*0:2,34,66+25*0:2,35,col=gray,lwd=.55)
- lab(66+25*0:2,38,0:2,6.6,adj=.5)
- rect(9,36,13,39,col='#C3CDCF',border=NA);lab(15,37.5,'Masked sequence',6.8,gray)
+ showQ <- function(x)sprintf('%.2f / %.2f',x$selected_completeness_pct,x$contamination_pct)
+ for(i in 1:4)lab(c(83,105,141,179)[i],y,list(sprintf('%.3f',raw$bp/1e6),num(raw$contigs),showQ(raw),showQ(mask))[[i]],7.2,adj=1)
+ rule(9,34,179)
+ lab(9,39,'CheckM2 estimates of completeness (C) and contamination (X)',6.8,gray)
  mark(1,48,'b')
  lab(9,48,'Original clock columns',7.3,font=2)
  lab(83,48,'Sites',7.3,adj=1,font=2);lab(108,48,'Differences',7.3,adj=1,font=2)
@@ -69,7 +69,7 @@ draw <- function(){
  rule(9,52,179)
  g <- c('stable','lost_reciprocity','lost_panel','lost_call')
  z <- sumtab[g,];y <- c(58,65,72,79)
- lab(9,y,c('Unchanged','Reciprocal mapping changed','External panel changed','Sediment call changed'))
+ lab(9,y,c('Unchanged','Reciprocal mapping changed','External panel changed','Long pool base masked'))
  lab(83,y,num(z$sites),adj=1);lab(108,y,z$differences,adj=1)
  v <- 1000*z$differences/z$sites
  for(j in 0:2)segments(119+20*j,54,119+20*j,82,col=faint,lwd=.5)
@@ -102,8 +102,8 @@ draw <- function(){
   rule(83,b,158,gray);lab(pos(ticks),b+3.7,ticks,6.6,adj=.5)
  }
  block('c',96,c('clock','stable'),c('Original','Unchanged columns'),seq(-10,50,10))
- block('d',129,c('native_support','expanded_support','expanded_92','expanded_95','expanded_two','expanded_omit'),
- c('Long pool (bin_93)','Expanded long pool','Additions with \u226592% identity','Additions with \u226595% identity','Support in \u22652 libraries','Omit k119_180625'),seq(150,250,25))
+ block('d',129,c('native_support','expanded_support','expanded_92','expanded_95','expanded_two_strong','expanded_omit'),
+ c('Long pool (bin_93)','Expanded long pool','Additions with \u226592% identity','Additions with \u226595% identity','Two matches in \u22652 libraries','Omit k119_180625'),seq(150,275,25))
  points(11,189,pch=23,bg=U,col=U,cex=.67);lab(14,189,'All contigs',6.8)
  points(45,189,pch=16,col=gray,cex=.54);lab(48,189,'One contig omitted',6.8)
  points(92,189,pch=16,col=O,cex=.64);lab(95,189,'k119_91963 omitted from unchanged columns',6.8)
@@ -141,12 +141,12 @@ guide <- data.frame(Worksheet=c("Quality","Site counts","Modern references","Inf
  "Number of differences per contributing Long pool contig in each comparison."))
 guide2 <- data.frame(Worksheet=c('clock','stable','lost_*','native_*','expanded_*','*_pair','*_panel','*_support','*_two','*_complete','expanded_92 / 95','expanded_omit','added_support','tv'),
  Description=c('Original 293,676-site clock alignment.','Original columns with identical sediment calls, coordinates and all external calls.',
- 'Original columns lost through a call change, changed reciprocal placement or external projection.',
+ 'Original columns lost through masking, changed reciprocal placement or external projection.',
  'Native bin_93.','Expanded candidate using the same projected reads.',
  'One-to-one reciprocal positions called in both sediment genomes.',
  'At least 15 of 18 external genomes have calls, including the outgroup in the denominator.',
  'Panel plus a strict majority and at least three matching observations for each sediment call.',
- 'Also require support in two or more long libraries.','Require calls in all 18 external genomes and sediment read support.',
+ 'At least two long libraries with matching majority. A single observation can qualify here.','Require calls in all 18 external genomes and sediment read support.',
  'Filter original additions by guide identity, keeping the native contigs and holding alignments fixed.',
  'Omit k119_180625 from the expanded supported analysis.',
  'Contribution of recruited contigs to the expanded supported analysis.','Transversions only. Per-site quantities retain the callable denominator.'))
@@ -166,7 +166,16 @@ stopifnot(all(bridge$delta_excluded>=4 & bridge$delta_excluded<=10),nrow(bridge)
 write.table(bridge,paste0(root,'overlap-shift.tsv'),sep='\t',quote=FALSE,row.names=FALSE)
 guide4 <- data.frame(Worksheet=c("Overlap change","Excluded overlap"),Description=c("Matched mismatch counts for the two overlap rows of panel e, before and after the coordinate check.",
  "All 369 sites absent after the check. The ten differences lie on two contigs."))
-tabs <- list(Guide=rbind(guide,guide2,guide3,guide4),'Overlap change'=bridge,'Excluded overlap'=loss,Quality=getTable('quality'),'Site counts'=sumtab,
+spectra <- getTable('substitutions')
+stopifnot(all(spectra$CT_GA+spectra$TC_AG+spectra$transversions==spectra$differences),
+ sumtab['expanded_two_strong','sites']==33074, sumtab['expanded_two_strong','differences']==122,
+ sumtab['native_two_strong','sites']==27019, sumtab['native_two_strong','differences']==108,
+ sumtab['expanded_two_strong','closer_bin32']==17, sumtab['native_two_strong','closer_bin32']==17)
+guide5 <- data.frame(Worksheet=c('*_links','*_two_strong','Substitutions'),
+ Description=c('Reciprocal links before checking the projection of bin_32. Pair rows exclude ambiguous projections.',
+ 'Panel d requires a strict matching majority with at least two matches in each of two or more long libraries.',
+ 'CT_GA and TC_AG compare bin_32 to the long sequence. This order does not establish mutation direction.'))
+tabs <- list(Guide=rbind(guide,guide2,guide3,guide4,guide5),Substitutions=spectra,'Overlap change'=bridge,'Excluded overlap'=loss,Quality=getTable('quality'),'Site counts'=sumtab,
  'Modern references'=refs,Influence=robust,Omissions=omit,'Changed sites'=drop,Candidates=candidate,Contigs=getTable('contigs'))
 hdr <- createStyle(fontColour='#FFFFFF',fgFill='#285563',textDecoration='bold',valign='center')
 for(nm in names(tabs)){

@@ -69,9 +69,11 @@ struct Panel{
 };
 struct Distance {int n=0,o=0,u=0,ot=0,ut=0;};
 struct Summary{
- int n=0,d=0,t=0;map<string,int> diff;array<Distance,17> modern{};
+ int n=0,d=0,t=0,ct=0,tc=0;map<string,int> diff;array<Distance,17> modern{};
  map<string,array<Distance,17>> bycontig;
  void add(const string& id, const Link& l,const Panel& p,int j){
+  ct+=(l.a=='C'&&l.b=='T')||(l.a=='G'&&l.b=='A');
+  tc+=(l.a=='T'&&l.b=='C')||(l.a=='A'&&l.b=='G');
   n++;d+=l.a!=l.b;t+=tv(l.a,l.b);diff[id]+=l.a!=l.b;
   auto &per=bycontig[id];
   for(int m=0;m<17;m++){
@@ -139,7 +141,7 @@ int main(){
   }
   original_set[p]=true;cases["clock"].add(cu,l,a,p);q++;
   string why;
-  if(e.seq[u]!=y)why="call";
+  if(e.seq[u]!=y){require(e.seq[u]=='N' && x==y,"unexpected call loss");why="call";}
   else if(b.originalCalls[u]!=x||l.o!=m.o||l.rev!=m.rev||x!=m.a)why="reciprocity";
   else if(!same)why="panel";
   if(why.empty()){stable_set[u]=true;cases["stable"].add(cu,m,b,u);}
@@ -157,16 +159,18 @@ int main(){
    int start=g.offset.at(id),ext=e.offset.at(id),len=0,called=0,pairs=0,supp=0,dif=0,trans=0;
    bool extra=!n.offset.count(id);require(extra==bool(pid.count(id)),"origin");
    for(int j=start;j<int(g.seq.size())&&g.id(j)==id;j++){
-    len++;called+=g.seq[j]!='N';auto l=m.link[j];if(l.o<0)continue;pairs++;
-    cases[name+"_pair"].add(id,l,m,j);
+    len++;called+=g.seq[j]!='N';auto l=m.link[j];if(l.o<0)continue;
+    cases[name+"_links"].add(id,l,m,j);
     if(m.originalCalls[j]!=l.a)continue;
+    pairs++;
+    cases[name+"_pair"].add(id,l,m,j);
     int modern=0;for(auto& t:m.calls)modern+=t[j]!='N';
     if(modern<15)continue;
     cases[name+"_panel"].add(id,l,m,j);
-    int p=ext+j-start,total=0,agree=0,count=0;
+    int p=ext+j-start,total=0,agree=0,count=0,strong=0;
     for(const auto& s:libs){
      const auto& obs=s.at(p);int depth=obs[0]+obs[1]+obs[2]+obs[3],support=obs.at(bases.find(l.b));
-     total+=depth;agree+=support;count+=support*2>depth;
+     total+=depth;agree+=support;count+=support*2>depth;strong+=(support>=2 && support*2>depth);
     }
     if(!ok[l.o]||agree<3||agree*2<=total)continue;
     cases[name+"_support"].add(id,l,m,j);supp++;dif+=l.a!=l.b;trans+=tv(l.a,l.b);
@@ -195,6 +199,7 @@ int main(){
     }
     if(!stage)cases[original_set[j]?"native_in_clock":"native_outside_clock"].add(id,l,m,j);
     if(stage)cases[stable_set[j]?"expanded_in_stable":"expanded_outside_stable"].add(id,l,m,j);
+    if(strong>=2)cases[name+"_two_strong"].add(id,l,m,j);
     if(count>=2)cases[name+"_two"].add(id,l,m,j);
     if(modern==18)cases[name+"_complete"].add(id,l,m,j);
     if(!stage)continue;
@@ -212,7 +217,11 @@ int main(){
  parts<<"case\tcontig\tdifferences\n";
  ofstream omit(tableDir+"omit-one.tsv");
  omit<<"case\tomitted\tmin_delta\tmedian_delta\tmax_delta\tcloser_bin32\tequal\tcloser_long\tmedian_delta_tv\n"<<fixed<<setprecision(5);
+ ofstream spectra(tableDir+"substitutions.tsv");
+ spectra<<"case\tdifferences\tCT_GA\tTC_AG\ttransversions\n";
  for(auto& [key,s]:cases){
+  require(s.ct+s.tc+s.t==s.d,"spectrum");
+  spectra<<key<<'\t'<<s.d<<'\t'<<s.ct<<'\t'<<s.tc<<'\t'<<s.t<<'\n';
   int pos=0,neg=0;require(s.n>0&&s.d>=s.t,"counts");
   for(int i=0;i<17;i++){
    auto v=s.modern[i];pos+=v.u>v.o;neg+=v.o>v.u;
@@ -234,7 +243,8 @@ int main(){
   for(const auto &[id,num]:s.diff)parts<<key<<'\t'<<id<<'\t'<<num<<'\n';
   result<<key<<'\t'<<s.n<<'\t'<<s.d<<'\t'<<s.t<<'\t'<<100.0*(s.n-s.d)/s.n<<'\t'<<s.diff.size()<<'\t'<<pos<<'\t'<<17-pos-neg<<'\t'<<neg<<'\n';
  }
- require(cases.at("native_pair").n==718565&&cases.at("expanded_pair").n==1038970,"overlap");
+ require(cases.at("native_links").n==718565&&cases.at("expanded_links").n==1038970,"overlap");
+ require(cases.at("native_pair").n==718565-51&&cases.at("expanded_pair").n==1038970-52,"unambiguous projections");
  require(cases.at("expanded_omit").n<=cases.at("expanded_support").n,"omit");
- require(missing.good()&&omit.good()&&result.good()&&modern.good()&&parts.good()&&candidates.good()&&lost.good(),"write error");
+ require(spectra.good()&&missing.good()&&omit.good()&&result.good()&&modern.good()&&parts.good()&&candidates.good()&&lost.good(),"write error");
 }
