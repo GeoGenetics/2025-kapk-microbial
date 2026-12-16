@@ -3,7 +3,7 @@
 xx <- readLines("Legends.md")
 blocks <- split(xx,cumsum(startsWith(xx,"## ")))
 blocks <- blocks[names(blocks)!="0"]
-stopifnot(length(blocks)==11)
+stopifnot(length(blocks)==12)
 cairo_pdf("Legends.pdf",width=183/25.4,height=231/25.4,onefile=TRUE,pointsize=10,family="sans")
 par(mar=rep(0,4),xaxs="i",yaxs="i")
 page <- 0
@@ -26,7 +26,7 @@ flow <- function(line,cex,font){
 }
 for(i in seq_along(blocks)){
  b <- blocks[[i]]
- if(i%in%c(3,6,9)){newPage(); y <- 17}
+ if(i%in%c(3,6,9,12)){newPage(); y <- 17}
  head <- flow(sub("^## ","",b[1]),1.01,2)
  pp <- lapply(b[-1][nzchar(b[-1])],function(p)flow(gsub("**","",p,fixed=TRUE),.88,1))
  h <- 5.15*length(head)+1.4+sum(lengths(pp))*4.08+length(pp)*2
