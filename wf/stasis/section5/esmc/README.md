@@ -1,13 +1,32 @@
 # Exploratory ESM-C residue comparisons
 
-This analysis compares naturally occurring complete modern protein sequences. The bin_32 residue defines the comparison state. No ancestral sequence or bin_93 sequence is encoded. The alignment-derived calls come from the same 19 modern ingroup genomes as Fig. 7. Tree topology is not an input.
+Use the audited eco directory. The earlier features came from a different sparse autoencoder and a different transformer state. Their feature IDs cannot be interpreted with the Atlas catalogue. Both replay tools reject the old contrasts.
 
-Use Python 3.12 with pandas and NumPy. The archived eco directory contains inputs.json, encoded.tsv, calls.tsv, sae.npz and contrasts.tsv, with digests recorded in inputs.sha256.
+The comparison uses 36 distinct modern protein sequences from the 19-genome panel. The bin_32 residue defines one state. Neither Kap København MAG is encoded. The neural network takes a sequence as input and does not use a phylogeny. A complete gene prediction here means no contig-edge flag or nonstandard amino acid, which does not guarantee a correct translation start.
+
+## Replay
+
+Run from the Section 5 directory with Python 3.12, pandas and NumPy.
 
 ```bash
 python3 esmc/replay.py "$INPUTS/eco" contrasts.tsv
 ```
 
-The script verifies the 36 distinct sequence digests and 316 encoded residue offsets, recomputes contrasts from the saved ESM-C 6B block 60 k64 sparse autoencoder activations, and compares feature IDs, effect sizes and counts to the archived results. It does not rerun inference or use the catalogue labels to select features.
+This checks the six file hashes, 316 offsets and residue identities, recalculates the leading raw activation differences and checks labels against a frozen public Atlas lookup. Labels are model annotations and are not used in feature selection.
 
-For each alternative observed in a complete modern protein, compare its mean activation with the mean across modern proteins carrying the bin_32 state. Count a protein sequence once per state irrespective of how many genomes carry it. Stable means that every cross-state pair has the same largest absolute feature difference and sign. Multiple backgrounds require at least two distinct protein sequences carrying each state. Fifty contrasts at 49 of 62 variable sites were evaluable. Eight passed both criteria, six in MtrH and two in TyrRS. These are exploratory consistency criteria. Linked substitutions and shared ancestry preclude inferring a causal effect on protein function or methane production.
+## Projection
+
+The A100 extraction used ESM-C 6B (biohub/esmc-6b-2024-12, revision ffd268e4c72c4c9757066cd74e9a793bf7b24771), single proteins, evaluation mode and float32. In esm 3.3.0 the output of zero-based block 59 supplies the input to block 60. Remove the two special tokens. The audit archive includes the extraction script and cached residue representations. The projection takes a NumPy archive with tags equal to sequence SHA-256 digests, lengths in that order and key 59 containing the concatenated representations.
+
+Use [Biohub's Atlas checkpoint](https://huggingface.co/biohub/ESMC-6B-sae-layer60-k64-codebook16384/tree/8d1b04bd6278c40ed72767d7f5ea5b2e95315e2f) and the [pinned Biohub implementation](https://github.com/Biohub/esm/blob/0e49787c701f63416d39b0007a2ee4269e740620/esm/models/esmc/sae.py). The script checks both hashes before loading. Run with PyTorch 2.9.1 and safetensors. Retain all six CPU threads for exact floating-point reproduction on the audit host.
+
+```bash
+python3 esmc/project.py "$INPUTS/eco" hidden.npz atlas.safetensors sae.py "$INPUTS/eco/atlas-labels.tsv" projected
+python3 esmc/replay.py projected replayed.tsv
+```
+
+## Interpretation
+
+For each alternative observed in modern sequences, compare mean raw top-64 activations with those for modern proteins carrying the bin_32 state. Count each distinct protein sequence once per state. Consistency requires the same leading feature and direction in every cross-state pair. Require two or more distinct sequences per state. These are descriptive criteria.
+
+Of 50 comparisons at 49 of 62 positions, eight have multiple sequences per state. Seven are consistent. Five MtrH sites and TyrRS 210 share the two Tibetan alternative carriers. Their MtrH sequences are six residues shorter and one TyrRS prediction starts 26 residues later. TyrRS 112 is the only consistent comparison retained after removing both Tibetan genomes. Its leading feature describes amino acid composition. Neither a single-residue effect nor an ecological association follows from these comparisons.

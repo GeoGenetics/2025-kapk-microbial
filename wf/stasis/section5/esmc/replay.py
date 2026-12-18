@@ -90,10 +90,17 @@ for k in ["n_seq_match", "n_seq_alt", "feature", "stable", "multiple_both"]:
     assert (j[k] == j[k + "_ref"]).all()
 np.testing.assert_allclose(j.delta, j.delta_ref, rtol=1e-6)
 assert j[j.stable & j.multiple_both].protein.value_counts().to_dict() == {
-    "MtrH": 6,
+    "MtrH": 5,
     "TyrRS": 2,
 }
+labels = read("atlas-labels").set_index("feature", verify_integrity=True)
+assert (labels.status == 200).all()
+for col in ["label", "category"]:
+    assert (expected[col] == expected.feature.map(labels[col])).all()
+rep = j[j.stable & j.multiple_both]
+assert len(rep) == 7 and (rep.alt_tips == "TP1,TP2").sum() == 6
+assert list(rep[rep.alt_tips != "TP1,TP2"].pos) == [112]
 z.to_csv(sys.argv[2], sep="\t", index=False)
 print(
-    "50 contrasts at 49 of 62 positions, 8 with consistent feature and direction across multiple backgrounds"
+    "50 contrasts at 49 of 62 positions, 7 consistent across multiple sequences per state, 6 restricted to the same two Tibetan alternative carriers"
 )

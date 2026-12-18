@@ -1,6 +1,6 @@
 """Cross-check HyPhy JSON against the ESM-C comparisons in bin_32 coordinates."""
 
-import csv, json, sys
+import csv, json, sys, hashlib
 from pathlib import Path
 from Bio import SeqIO
 from scipy.stats import false_discovery_control
@@ -15,6 +15,13 @@ def table(file):
         return list(csv.DictReader(f, delimiter="\t"))
 
 
+manifest = Path(__file__).parent.parent / "esmc" / "inputs.sha256"
+hashes = {
+    name: sha
+    for sha, name in (line.split() for line in manifest.read_text().splitlines())
+}
+if hashlib.sha256(eco.read_bytes()).hexdigest() != hashes["contrasts.tsv"]:
+    raise ValueError("Use the audited Atlas layer-60 contrasts.tsv")
 genes = {r["gene"]: r for r in table(root / "HyPhy.tsv")}
 
 
