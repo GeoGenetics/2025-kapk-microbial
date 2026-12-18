@@ -1,5 +1,7 @@
 # Section 5 genome inputs
 
+For the December Fig. 7D gene-cluster track and Extended Data Fig. 11, use the [21-genome pangenome workflow](pangenome/README.md). It starts from the native polished genomes and runs independently of the older clock alignment below.
+
 This Nextflow DSL2 workflow targets the two sediment reconstructions in the 293,676-column clock alignment. O denotes the 381-contig 119_50 bin_32. U denotes the 489-contig partial bin_93 from the pooled S13, S16 and S17 long-extraction unmerged libraries.
 
 Use a new work directory on shared storage. All examples assume an absolute path in WF and a staged input directory in INPUTS. Never run in the directory containing the source BAMs.
