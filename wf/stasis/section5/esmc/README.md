@@ -35,3 +35,5 @@ Of 50 comparisons at 49 of 62 positions, eight have multiple sequences per state
 The matched comparison restricts modern predictions to the length of the corresponding A01 protein and matching offsets. This is a conservative sensitivity analysis. It excludes genuine length variation as well as possible prediction errors. Of 25 contrasts still observable, only TyrRS 112 retains at least two sequences per state. It also meets this criterion without TP1, TP2, CH1 and A08. Sequence counts do not measure independent evolutionary transitions. The MtrH 127 consistency flag differs under mixed precision.
 
 We use raw top-64 activations. Biohub's optional TF-IDF ranking of features across proteins addresses a different question. The released checkpoint includes unit scaling factors. We did not rank features using external UniRef90 weights or infer mechanistic effects.
+
+[Single-residue controls](swaps/README.md) test both directions on fixed backgrounds and compare the results with non-focal protein families and structural contacts.
