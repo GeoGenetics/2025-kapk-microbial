@@ -1,0 +1,47 @@
+# Genome conservation, geography and protein contacts
+
+## Matched genome comparison
+
+The unit is a triple made of one polished Kap København bin_32 and two modern MAGs. We compare all three sequences at the same callable, one-to-one aligned positions on bin_32. For modern genomes A and B the plotted difference is the mean of the KapK–A and KapK–B identities minus the A–B identity, in percentage points. A separate, stronger criterion asks whether both KapK comparisons exceed the A–B identity. None of these comparisons establishes an ancestor, a rate or a date. Bin_93 is excluded. No missing sequence was filled. The geological age of the sediment does not independently date the DNA.
+
+| Modern pair | Comparisons | Median shared bp | Median paired difference, percentage points | Both KapK identities higher |
+|---|---:|---:|---:|---:|
+| All pairs | 171 | 750,979 | −0.0021 | 54 |
+| Alaska and Alaska | 120 | 710,409 | −0.0303 | 19 |
+| Alaska and Siberia | 16 | 979,134 | −0.1298 | 1 |
+| Arctic and Tibet | 34 | 796,979 | +0.5904 | 34 |
+| Tibet and Tibet | 1 | 978,855 | −0.5258 | 0 |
+
+In 83 of 171 triples the mean difference was positive. Repeated comparisons reuse genomes. The two Tibetan genomes came from one incubation study and the single Siberian genome was reference-guided. All 34 Arctic–Tibet triples also passed the stronger criterion for amino acid identity across coding regions, nucleotide transversions and the 291,931-column core alignment after filtering for available bases. This pattern is consistent with the deep Tibetan split in the panel. Time and geography cannot be separated as independent effects here.
+
+The independent all-versus-all NUCmer comparison uses reciprocal one-to-one callable alignment columns for each pair. The median identity across 19 KapK–modern comparisons was 99.2813% over a median 1.082 Mb, compared with 99.2528% over 0.840 Mb in 171 modern pairs. The median callable fraction of bin_32 was 61.1%. Pair-specific coverage varies. These are aligned nucleotide identities. The means and medians depend on the estimator and sampling. FastANI with 3-kb fragments gives 97.18% and 98.45% respectively. The sign of the small pooled contrast is not a robust result.
+
+## Protein partners and contacts
+
+Among the 1,421 comparable Mtr positions, all five MAGs A01, A03, A07, A12 and CH1 match the KapK amino acids at all 1,421 positions. Of nine MAGs covering all positions, TP1 has 27 differences and A04, A08 and A11 each have one. TP2 covers only 286 positions. Against A01, both nucleotide differences are synonymous. Against CH1 the three differences are synonymous. DNA fingerprints do not imply identity at inaccessible sites. Eighteen of 125 non-overlapping background blocks from 71 other contigs also had no difference among the same three genomes. These are descriptive blocks of 1,421 jointly callable amino acids, not independent samples.
+
+We found 37 variable sites across the complete panel of Mtr calls. Of 1,320 sites with pLDDT at least 70 in the top A01 prediction, 3 of 490 predicted contacts varied and 34 of 830 others varied. Contacts used a nearest interchain Cα distance at most 8 Å and nearest-chain PAE at most 10 Å. The three variable sites were MtrD 230 near MtrC, MtrC 128 near MtrA, and MtrC 209 near MtrE. A two-sided conditional overlap screen matching subunit and number of compared genomes expected 10.93 variable contacts (nominal P = 0.00104, BH q = 0.0218 over 21 exploratory contact definitions). The null convolves the hypergeometric distributions of variable-site overlap within strata. These thresholds and analyses are exploratory.
+
+The depletion persisted under exposure, secondary-structure and local-block controls and most short-distance definitions in the five predictions. Its evidence weakened with a 10 Å Cα cutoff, exclusion of the Tibetan genomes, or restriction to source samples. Independent experimental structures 8Q54 and 9QTQ cover the mapped C/D/E subset. At a 5 Å heavy-atom threshold, 4 contacts varied against 6.69 expected, and 5 against 7.92 expected, respectively. Neither is significant. The predictions are alternative models of one sequence. They do not constitute independent replication. This suggests a hypothesis of constraint at contacts maintaining complex assembly, without demonstrating selection, catalytic change, adaptation or methane flux.
+
+Experimental ligand and partner contacts used only positions at which TM-align (aligned Cα distance under 5 Å) and global BLOSUM62 alignment agreed. Model pLDDT had to reach 70. Distances are minimum heavy-atom distances in the experimental homologue, measured on the mapped positions. There were no variable positions within 5 Å of coenzyme M (0/10), sodium (0/10) in 8Q54 or the corrinoid (0/27) in 9QTR. The sites overlap and expected counts are small. No statistically supported enrichment at these sites was found.
+
+TyrRS 210 aligns to Glu182, which contacts the tRNA backbone in archaeal 1J1U (OE2 to phosphate OP2, 2.52 Å in the biological assembly). Glutamate in KapK and lysine in both Tibetan genomes differ in charge. A change in the local tRNA interaction is a hypothesis. The lysine feature alone does not establish it. The two genomes share ancestry and sampling, and TP1 has a shorter prediction. The site abuts the exploratory GARD partition boundary. In the retained 119_50 merged reads, 193 of 194 distinct alignment spans support GAA. We used base quality ≥20, excluded five terminal bases at each end, retained multimapping and required all codon bases to be aligned consecutively. Counting distinct spans is a sensitivity analysis, not a molecule identifier. TyrRS 112 is different. Two shallow–deep pairs have A and S respectively at that site. It lies about 12 Å from template-bound tyrosine and 25 Å from tRNA. Only two matched plots were available.
+
+## Ordination and multiple substitutions
+
+Only unmodified modern sequences enter the ordination. One point represents each of 36 distinct sequences. Average raw sparse feature activations across residues, normalize each resulting vector to unit norm and use Euclidean UMAP with six neighbours. Seed 17 is shown. Across five seeds 28–36 of 36 nearest neighbours shared a protein family. Nine full-length-matched sequence types occurred in multiple regions, three in all three regions. The latter counts use 30 unique length-matched sequences. Geography and sampling are properties of the source MAGs and are not uniquely attributable to individual protein sequences.
+
+Use full non-zero principal axes, independently for each family and for the seven MAGs covering all nine matched families. Test with vegan::protest against region labels within sampling context and source versus incubation within Barrow. Each distinct legal label arrangement enters once. Nominal tests assume exchangeability within those constraints. Tree-axis residualization is descriptive and cannot remove all shared ancestry. There were 16 estimable primary SAE comparisons, minimum BH q = 0.751. The mean ESM-C representations and binary feature profiles gave no significant result either. Constant profiles have no test statistic. There is no matched fen–bog–palsa MAG series in this panel. The separate Stordalen abundance series cannot supply those labels.
+
+For 33 equal-length natural sequence pairs with two to ten differences across six families, compare the full change in the matrix of raw SAE activations with the sum of single-residue effects on a fixed background. Repeat in reverse and average the two scores per pair. All substitutions between those natural endpoints were included, not just the previously selected focal positions. Median cosine agreement was 0.993 at changed positions and 0.754 elsewhere. The median full-matrix cosine was 0.769. This is model non-additivity. Top-k sparsity itself can contribute. No experimental epistasis or functional effect has been established.
+
+## Figures
+
+Genome and interfaces, panel a. Each dot is a matched triple. The dashed line marks equal identity. Panel b shows the paired difference by region, with vertical marks at medians. Panel c orders sites by Mtr subunit and position. The modern panel track indicates any difference at a callable residue. Individual tracks are illustrative full-coverage examples. Incomplete positions were excluded from the comparison, and triangles show variable interchain contacts.
+
+Protein ordination, panel a. Sequence profiles coloured and labelled by family. MtrB–F groups five overlapping families. Panel b shows Procrustes correlations on the original profiles. An absent marker denotes a non-estimable comparison. Panel c shows the same 33 natural protein pairs in both columns with median bars. Panel d shows observed and expected counts under different contact definitions and sample filters.
+
+## Reproduction
+
+Run in a new directory with the original project layout. G is the absolute graph21 directory, H is the Section5-20261218/hyphy directory. Set S to the archived precision/swaps directory. The working directory must be directly under S because the natural and paired-state caches are shared with its parent. The raw read audit also requires the retained indexed BAM specified by across/damage-input.txt. See run.sh for the order. The local archive includes summary inputs and the R scripts for rerendering. It does not duplicate original BAMs, MAGs or model weights. Access the archive locally only.
