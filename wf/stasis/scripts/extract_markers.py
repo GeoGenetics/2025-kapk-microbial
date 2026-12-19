@@ -2,6 +2,8 @@
 """Extract best-hit marker sequences for each sample from a combined hmmsearch tblout."""
 
 from Bio import SeqIO
+from collections import Counter
+import copy
 
 # Snakemake variables (try snakemake object, fall back to CLI args)
 try:
@@ -49,13 +51,16 @@ with open(tbl_file) as f:
         if marker not in best_hits or score > best_hits[marker][1]:
             best_hits[marker] = (prot_id, score)
 
-# Build output sequences
+# Do not count one protein as two markers or mutate a shared FASTA record.
+assignments = Counter(best_hits[m][0] for m in markers if m in best_hits)
 extracted = []
 for marker in markers:
     if marker not in best_hits:
         continue
     prot_id, _ = best_hits[marker]
-    seq = proteins[prot_id]
+    if assignments[prot_id] != 1:
+        continue
+    seq = copy.copy(proteins[prot_id])
     seq.id = f"{sample}_{marker}"
     seq.description = prot_id  # keep original gene ID for back-translation
     extracted.append(seq)

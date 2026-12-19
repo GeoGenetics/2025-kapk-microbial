@@ -840,6 +840,7 @@ rule align_marker:
     output:
         f"{PHYLO_DIR}/05_aligned/{{marker}}.aln.faa"
     params:
+        collector = workflow.basedir + "/scripts/collect_marker.py",
         marker    = "{marker}",
         algorithm = config["mafft_algorithm"],
         tmpfile   = f"{PHYLO_DIR}/05_aligned/{{marker}}.tmp.faa",
@@ -856,10 +857,7 @@ rule align_marker:
         source /maps/projects/fernandezguerra/apps/opt/conda/etc/profile.d/conda.sh
         conda activate {params.env}
 
-        > {params.tmpfile}
-        for f in {input.seqs}; do
-            grep -A1 "_{params.marker}\\( \\|$\\)" "$f" >> {params.tmpfile} || true
-        done
+        python3 {params.collector:q} {params.marker:q} {input.seqs:q} > {params.tmpfile:q}
 
         mafft --maxiterate 1000 --localpair --thread {threads} \
             {params.tmpfile} > {output} 2> {log}
