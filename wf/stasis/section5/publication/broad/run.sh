@@ -16,6 +16,7 @@ bash "$code/infer.sh" "$run" "$threads"
 python3 "$code/check_context.py" "$run"
 python3 "$code/context_plot.py" "$run" "$run/panel.tsv" "$run/figure"
 python3 "$code/compare.py" "$inputs" "$run" "$run/figure"
+python3 "$code/bin_sites.py" "$run"
 if [[ -n ${4:-} ]]; then
     python3 "$code/quartets.py" "$inputs" "$run" "$4" "$run/figure"
 fi
