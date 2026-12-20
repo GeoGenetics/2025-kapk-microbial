@@ -1,0 +1,10 @@
+method	rep	bin	completeness	contamination	model	bp	contigs	shared_bp	extra_bp	flagged_27
+AMBER	paper	bin_32	93.75	1.7	General	1807306	381	1807306	0	0
+comebin	rep1	17663	82.0	1.83	Specific	1791745	382	1741452	50293	3
+comebin	rep2	21701	81.89	1.86	Specific	1784106	379	1735775	48331	3
+comebin	rep3	23359	82.04	1.99	Specific	1901461	432	1771253	130208	22
+comebin	rep4	18477	93.46	1.8	General	1820084	388	1767894	52190	4
+comebin	rep5	17431	82.0	2.09	Specific	1807110	386	1759091	48019	3
+semibin2_selfsup	rep1	SemiBin_15	75.92	0.0	Specific	1423878	186	1415627	8251	0
+semibin2_selfsup	rep2	SemiBin_15	75.98	0.01	Specific	1494571	198	1445872	48699	0
+semibin2_selfsup	rep3	SemiBin_15	75.91	0.01	Specific	1486300	200	1444817	41483	0

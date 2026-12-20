@@ -106,3 +106,32 @@ were 57.54% and 0% compared with 57.44% and 0%. Both runs selected the
 General model for both bins. The experiment changes batch composition
 and thread count together, so it cannot identify the cause of the small
 differences. Neither bin crosses a threshold.
+
+### Which COMEBin output was assessed?
+
+The original CheckM2 files in the five run directories describe 23
+intermediate clusters per run. Use the final Leiden solutions instead.
+[The manifest](comebin-inputs.tsv) covers 69, 58, 45, 66 and 70 FASTAs
+in replicate order. The [new CheckM2 report](comebin-checkm2.tsv) scores
+all 308 in one batch. To reproduce this comparison in an empty directory,
+set `ABLATION` to the directory containing the COMEBin and SemiBin2 runs.
+
+```bash
+python3 "$WF/check_final.py" "$ABLATION" --stage genomes
+cmp final-inputs.tsv "$WF/comebin-inputs.tsv"
+checkm2 predict --allmodels -i genomes -x fa -o qc --threads 24
+python3 "$WF/check_final.py" "$ABLATION" --report qc/quality_report.tsv
+```
+
+The run logs identify the selected maps. The script compares the actual
+contig sets with both the selected maps and `comebin_res.tsv` and checks
+the dimensions of the bins against CheckM2. COMEBin yielded 19–20 bins
+at the lower threshold, including 6–9 at the higher threshold. The best
+run equalled AMBER at both thresholds.
+
+[Closest bins](119_50-overlap.tsv) are defined by the largest number of
+base pairs in contigs shared with bin_32 in each partition of the same
+assembly. Each shared sequence was checked for exact identity. The
+`flagged_27` column counts membership in the historical 27-contig
+diagnostic set. Neither the matching criterion nor this diagnostic
+establishes taxonomic identity or contamination.
