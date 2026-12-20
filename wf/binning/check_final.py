@@ -72,7 +72,7 @@ def stage(root, directory):
     emit(directory.parent / "final-inputs.tsv", manifest)
 
 
-def count(root, manifest, quality, out):
+def count(manifest, quality, out):
     inputs = {r["Name"]: r for r in rows(manifest)}
     reports = defaultdict(list)
     for r in rows(quality):
@@ -87,16 +87,6 @@ def count(root, manifest, quality, out):
         )
     if inputs or len(reports) != 5:
         raise ValueError("Incomplete COMEBin results")
-    for run in sorted((root / "semibin2_selfsup").glob("14368861_rep*")):
-        qc = run / "bins/checkm2"
-        if "version 1.1.0" not in (qc / "checkm2.log").read_text().splitlines()[0]:
-            raise ValueError(run)
-        reports[("semibin2_selfsup", run.name)] = [
-            (float(r["Completeness"]), float(r["Contamination"]))
-            for r in rows(qc / "quality_report.tsv")
-        ]
-    if len(reports) != 8:
-        raise ValueError("Expected eight runs")
     emit(
         out,
         [
@@ -121,4 +111,4 @@ if __name__ == "__main__":
     if args.stage:
         stage(args.ablation, args.stage)
     if args.report:
-        count(args.ablation, Path("final-inputs.tsv"), args.report, Path("counts.tsv"))
+        count(Path("final-inputs.tsv"), args.report, Path("counts.tsv"))

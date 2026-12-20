@@ -87,13 +87,11 @@ not add another bin to this catalogue.
 
 ## Comparison on the 119_50 assembly
 
-[Replicate counts](benchmark.tsv) use the selected CheckM2 1.1.0 estimates
-from each run and the two thresholds above. The five COMEBin embedding
-tables contain the same 28,162 contig IDs as the AMBER input. The three
-SemiBin2 feature tables contain the 7,000 assembly contigs of at least
-2,500 bp. All logs name `mapped.reassigned.bam`. COMEBin used a temporary
-copy with no archived checksum. The comparison describes the yields of the
-tested workflows. Their length filters and numbers of replicates differ.
+[Replicate counts](benchmark.tsv) use the same 28,162 contigs of at least
+1,001 bp in each of five COMEBin and three SemiBin2 runs. Each run used
+`mapped.reassigned.bam`. The temporary BAM copy used by COMEBin has no
+archived checksum. CheckM2 1.1.0 selected the completeness model for each
+bin. The two thresholds are defined above.
 
 ## Repeating quality estimates
 
@@ -114,7 +112,7 @@ intermediate clusters per run. Use the final Leiden solutions instead.
 [The manifest](comebin-inputs.tsv) covers 69, 58, 45, 66 and 70 FASTAs
 in replicate order. The [new CheckM2 report](comebin-checkm2.tsv) scores
 all 308 in one batch. To reproduce this comparison in an empty directory,
-set `ABLATION` to the directory containing the COMEBin and SemiBin2 runs.
+set `ABLATION` to the directory containing the `comebin` run folder.
 
 ```bash
 python3 "$WF/check_final.py" "$ABLATION" --stage genomes
@@ -129,9 +127,44 @@ the dimensions of the bins against CheckM2. COMEBin yielded 19–20 bins
 at the lower threshold, including 6–9 at the higher threshold. The best
 run equalled AMBER at both thresholds.
 
-[Closest bins](119_50-overlap.tsv) are defined by the largest number of
-base pairs in contigs shared with bin_32 in each partition of the same
-assembly. Each shared sequence was checked for exact identity. The
-`flagged_27` column counts membership in the historical 27-contig
-diagnostic set. Neither the matching criterion nor this diagnostic
-establishes taxonomic identity or contamination.
+### Comparing the final partitions
+
+Set `ASSEMBLY` and `BAM` to the 119_50 assembly and reassigned alignments,
+and `AMBER` to the output directory containing `bin_32.fa` and
+`smiley_plot_rates.tsv`. Use the staged COMEBin FASTAs from the preceding
+step. Run SemiBin2 2.2.1 with the same minimum contig length.
+
+```bash
+for seed in 1 2 3; do
+    mkdir -p "rep$seed"
+    SemiBin2 single_easy_bin --input-fasta "$ASSEMBLY" --input-bam "$BAM" \
+      --output "rep$seed/bins" --threads 16 --random-seed "$seed" \
+      --self-supervised --min-len 1001 --engine gpu
+done
+python3 "$WF/compare_bins.py" comparison stage --assembly "$ASSEMBLY" \
+  --amber "$AMBER" --semi . --comebin genomes
+python3 "$WF/compare_bins.py" comparison assess \
+  --comebin_qc "$WF/comebin-checkm2.tsv" --semibin_qc "$WF/semibin2-checkm2.tsv"
+python3 "$WF/compare_bins.py" comparison summarize
+cmp comparison/benchmark.tsv "$WF/benchmark.tsv"
+cmp comparison/119_50-overlap.tsv "$WF/119_50-overlap.tsv"
+```
+
+The archived reports apply to the original partitions. To score new
+partitions, run CheckM2 with `--allmodels` separately on the staged COMEBin
+genomes and on the `semi*` FASTAs from `comparison/genomes`. Preserve the
+FASTA names and pass the new reports to `assess`.
+
+[Closest bins](119_50-overlap.tsv) share the most assembled bases with
+bin_32 in each partition. The comparison checks each contig sequence
+against the source assembly. `low_both` counts contigs with 5′ C→T and
+3′ G→A frequencies below the respective minima in bin_32. These counts
+describe terminal substitutions and cannot establish contamination.
+
+To include taxonomy, classify `comparison/eligible` with GTDB-Tk and GUNC as
+above. Use a separate output directory for these comparator bins.
+
+```bash
+python3 "$WF/compare_bins.py" comparison report --gtdb comparator-taxonomy/gtdbtk \
+  --gunc comparator-taxonomy/gunc/GUNC.progenomes_2.1.maxCSS_level.tsv
+```
