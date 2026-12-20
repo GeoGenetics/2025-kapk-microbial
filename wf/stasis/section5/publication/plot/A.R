@@ -47,7 +47,5 @@ panelA=function(dx=0,dy=0){
   bar(a,tax$y,wid,5.9,light)
   bar(a,tax$y,wid*u/c(100,10)[i],5.9,c('#777D73','#464A45')[i])
   txt(a+wid+41,tax$y,sprintf('%.2f',u),muted,1,.795)
-  txt(a+wid+42,tax$y[20]+1,'†',ink,0,.78)
  }
- txt(440,16,'CheckM2',ink,.5,.9)
 }
