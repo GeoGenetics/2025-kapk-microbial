@@ -11,7 +11,7 @@ prior = root / "previous-nature-submission/supplementary/figures"
 sources = [prior / f"supp-fig-{n}.pdf" for n in range(1, 10)] + [
     sec / "Section5-full-tree.pdf",
     sec / "hyphy/editorial/Mtr-gene-order.pdf",
-    sec / "functional-bridge/Toolik.pdf",
+    Path(os.environ["cache"]) / "toolik/Toolik.pdf",
 ]
 data = out / "Supplementary-Data"
 data.mkdir(exist_ok=True)
@@ -71,6 +71,7 @@ for n, path in enumerate(sources + [atlas.parent / "Sites-220.pdf"], 1):
         if n == 11:
             assert all(("Mtr" + s) in text for s in "EDCBAFGH")
         if n == 12:
+            assert {"A", "B", "C"} <= set(text.splitlines())
             assert "Wet sedge" in text and "Tussock" in text
         d = min(600, int(10000 * 72 / max(page.rect.width, page.rect.height)))
         pix = page.get_pixmap(dpi=d, alpha=False)

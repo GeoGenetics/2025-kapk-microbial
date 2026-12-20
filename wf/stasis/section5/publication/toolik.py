@@ -62,9 +62,9 @@ ax = fig.add_axes([0.21, 0.56, 0.365, 0.325])
 ax2 = fig.add_axes([0.66, 0.56, 0.31, 0.325])
 ax3 = fig.add_axes([0.21, 0.139, 0.76, 0.213])
 for axx, lab, x, y in [
-    (ax, "a", -0.51, 1.14),
-    (ax2, "b", -0.14, 1.14),
-    (ax3, "c", -0.245, 1.4),
+    (ax, "A", -0.51, 1.14),
+    (ax2, "B", -0.14, 1.14),
+    (ax3, "C", -0.245, 1.4),
 ]:
     axx.text(x, y, lab, transform=axx.transAxes, weight="bold", size=11)
 for i, r in s.iterrows():

@@ -16,6 +16,13 @@ cd "$cache"
 python3 "$code/prepare.py"
 python3 "$code/../../../binning/check_catalogue.py" "$code/../../../binning/catalogue.tsv" corrected/sup_table_7.xlsx
 python3 "$code/inline.py"
+# Build the panels from the same five inputs as the main figure workflow.
+(
+    cd "$root/../frozen"
+    grep '  toolik/' "$code/figure-inputs.sha256" | sha256sum --quiet -c -
+    cp -R toolik "$cache/toolik"
+)
+(cd "$cache/toolik" && python3 "$code/toolik.py")
 python3 "$code/figures.py"
 python3 "$code/extract.py" > "$out/Verification/worksheet-counts.tsv"
 python3 "$code/tables.py" "$cache/rows" "$cache/render" --jobs "${JOBS:-6}"
