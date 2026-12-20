@@ -1,0 +1,93 @@
+tip	accession	habitat	treatment	focal_region	sample	description	source
+A01	NAY3300025461b7	Active layer		Alaska	SAMN05421611	Active layer, low-centred polygon	https://www.ncbi.nlm.nih.gov/biosample/SAMN05421611
+A02	spire_mag_00721188	Peat	Incubation	Alaska	SAMN05422028	Peat incubation	https://www.ncbi.nlm.nih.gov/biosample/SAMN05422028
+A03	SRR3989254rbin.31	Peat	Incubation	Alaska	SAMN05422267	Peat incubation	https://www.ncbi.nlm.nih.gov/biosample/SAMN05422267
+A04	SRR3989239rbin.28	Peat		Alaska	SAMN05422033	Reference peat core	https://www.ncbi.nlm.nih.gov/biosample/SAMN05422033
+A05	spire_mag_00720297	Active layer		Alaska	SAMN05422056	Active layer, low-centred polygon	https://www.ncbi.nlm.nih.gov/biosample/SAMN05422056
+A06	spire_mag_01821917	Bog		Alaska	SAMN05518410	Bog, B3	https://www.ncbi.nlm.nih.gov/biosample/SAMN05518410
+A07	spire_mag_00720957	Active layer		Alaska	SAMN05422070	Active layer, low-centred polygon	https://www.ncbi.nlm.nih.gov/biosample/SAMN05422070
+A08	spire_mag_00722579	Peat	Incubation	Alaska	SAMN05422026	Peat incubation	https://www.ncbi.nlm.nih.gov/biosample/SAMN05422026
+A09	spire_mag_00719680	Peat		Alaska	SAMN05422036	Reference peat core	https://www.ncbi.nlm.nih.gov/biosample/SAMN05422036
+A10	spire_mag_00720195	Peat	Incubation	Alaska	SAMN05421714	Peat incubation	https://www.ncbi.nlm.nih.gov/biosample/SAMN05421714
+A11	spire_mag_00720716	Active layer		Alaska	SAMN05422069	Active layer, low-centred polygon	https://www.ncbi.nlm.nih.gov/biosample/SAMN05422069
+A12	SRR3985527rbin.13	Active layer		Alaska	SAMN05422055	Active layer, low-centred polygon	https://www.ncbi.nlm.nih.gov/biosample/SAMN05422055
+A13	SRR5665647rbin.3	Permafrost		Alaska	SAMN06343936	Permafrost, flat-centred polygon	https://www.ncbi.nlm.nih.gov/biosample/SAMN06343936
+A14	SRR5674476rbin.3	Permafrost		Alaska	SAMN06343940	Permafrost, flat-centred polygon	https://www.ncbi.nlm.nih.gov/biosample/SAMN06343940
+A15	SRR12756231bin.4	Wet sedge	Mesocosm	Alaska	SAMN16293036	Wet sedge rainfall mesocosm, organic active layer	https://www.ncbi.nlm.nih.gov/biosample/SAMN16293036
+A16	SOIL100000032	Wet sedge	Mesocosm	Alaska	SAMN16293039	Wet sedge rainfall mesocosm, organic active layer	https://www.ncbi.nlm.nih.gov/biosample/SAMN16293039
+TP1	GCA054338395	Soil	Incubation	Tibetan Plateau	SAMN51880239	Elevated temperature soil incubation, methane oxidation project	https://www.ncbi.nlm.nih.gov/biosample/SAMN51880239
+TP2	GCA054338475	Soil	Incubation	Tibetan Plateau	SAMN51880236	Elevated temperature soil incubation, methane oxidation project	https://www.ncbi.nlm.nih.gov/biosample/SAMN51880236
+CH1	SRR10489834bin.17	Floodplain	Unassigned	Northeastern Siberia	SAMN13241871	Siberian floodplain, treatment unassigned	https://www.ncbi.nlm.nih.gov/biosample/SAMN13241871
+OUT	GCA963719035	Freshwater				,  ,  ,  , sediment ,  , Freshwater ,  , not collected ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+bin_32	bin_32	Ancient sediment		Greenland	119_50	Kap København deposit	KapK sample manifest
+GCA000011005	GCA000011005	Rice field				,  ,  ,  ,  ,  ,  ,  ,  ,  ,  ,  ,  ,  , SANAE , rice field soil	methanoflorens_metadata.txt
+GCA000063445	GCA000063445	Rice field				,  ,  ,  ,  ,  ,  ,  ,  ,  ,  ,  ,  , MRE 50 , MRE50 , Italian rice field soil	methanoflorens_metadata.txt
+GCA002067315	GCA002067315	Bioreactor				Lab-scale methanogenic bioreactor treating purified terephthalic acid process wastewater -	methanoflorens_metadata.txt
+GCA003132625	GCA003132625	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003133305	GCA003133305	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003136455	GCA003136455	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003137055	GCA003137055	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003141075	GCA003141075	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003142655	GCA003142655	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003155735	GCA003155735	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003155755	GCA003155755	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003155855	GCA003155855	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003156255	GCA003156255	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003156955	GCA003156955	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003158275	GCA003158275	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003159635	GCA003159635	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003160575	GCA003160575	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003161665	GCA003161665	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003161735	GCA003161735	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003161795	GCA003161795	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003162195	GCA003162195	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003162745	GCA003162745	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003163595	GCA003163595	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003168795	GCA003168795	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003170615	GCA003170615	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003170775	GCA003170775	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA003170935	GCA003170935	Active layer				permafrost active layer soil -	methanoflorens_metadata.txt
+GCA015660915	GCA015660915	Peatland				peatland -	methanoflorens_metadata.txt
+GCA026016205	GCA026016205	Core sediment				, , , , sediment , , subsurface microbiome , Drilling core , Sediment , , , , , , -	methanoflorens_metadata.txt
+GCA030018435	GCA030018435	Groundwater				,  ,  ,  , groundwater ,  ,  ,  ,  ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA030019435	GCA030019435	Groundwater				,  ,  ,  , groundwater ,  ,  ,  ,  ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA035506375	GCA035506375	Wetland soil				,  ,  ,  , soil ,  , soil biome  [ ENVO:01001044 ]  , Wetland , Wetland ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA036385775	GCA036385775	Tundra soil				,  ,  ,  , soil ,  , soil biome  [ ENVO:01001044 ]  , Tundra , Tundra ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA036832295	GCA036832295	Soil				,  ,  ,  , soil ,  ,  ,  , soil ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA049284115	GCA049284115	Freshwater				,  ,  ,  , Sediment from Natural Freshwater ,  , Sediment , Natural Freshwater , Natural Freshwater ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA049521675	GCA049521675	Peatland				,  ,  ,  , Peat samples collected from the inside of the SPRUCE enclosures ,  , wetland ecosystem  [ ENVO:01001209 ]  | peatland [ ENVO:00000044 ]  , summer  [ NCIT:C94732 ]  , soil  [ ENVO:00001998 ]  |sphagnum bog  [ ENVO:00002268 ]  ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA049578125	GCA049578125	Freshwater				,  ,  ,  , Sediment from Natural Freshwater ,  , Sediment , Natural Freshwater , Natural Freshwater ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA049691415	GCA049691415	Freshwater				,  ,  ,  , Sediment from Urban Freshwater ,  , Sediment , Urban Freshwater , Urban Freshwater ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA049698735	GCA049698735	Freshwater				,  ,  ,  , Sediment from Urban Freshwater ,  , Sediment , Urban Freshwater , Urban Freshwater ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA050010975	GCA050010975	Peatland				,  ,  ,  , Peat samples collected from the inside of the SPRUCE enclosures ,  , wetland ecosystem  [ ENVO:01001209 ]  | peatland [ ENVO:00000044 ]  , summer  [ NCIT:C94732 ]  , soil  [ ENVO:00001998 ]  |sphagnum bog  [ ENVO:00002268 ]  ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA050011655	GCA050011655	Peatland				,  ,  ,  , Peat samples collected from the inside of the SPRUCE enclosures ,  , wetland ecosystem  [ ENVO:01001209 ]  | peatland [ ENVO:00000044 ]  , summer  [ NCIT:C94732 ]  , soil  [ ENVO:00001998 ]  |sphagnum bog  [ ENVO:00002268 ]  ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA050013755	GCA050013755	Peatland				,  ,  ,  , Peat samples collected from the inside of the SPRUCE enclosures ,  , wetland ecosystem  [ ENVO:01001209 ]  | peatland [ ENVO:00000044 ]  , summer  [ NCIT:C94732 ]  , soil  [ ENVO:00001998 ]  |sphagnum bog  [ ENVO:00002268 ]  ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA052327105	GCA052327105	Bog				,  ,  ,  , peat soil ,  , peatland  [ ENVO:00000044 ]  , blanket bog  [ ENVO:00000511 ]  , peat soil  [ ENVO:00005774 ]  ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA054313015	GCA054313015	Active layer				,  ,  ,  , permafrost soil ,  , permafrost soil , methane hotspot , active layer soil ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA054313355	GCA054313355	Active layer				,  ,  ,  , permafrost soil ,  , permafrost soil , methane hotspot , active layer soil ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA054313435	GCA054313435	Active layer				,  ,  ,  , permafrost soil ,  , permafrost soil , methane hotspot , active layer soil ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA054328175	GCA054328175	Permafrost soil				,  ,  ,  , permafrost soil ,  , permafrost soil , methane hotspot , soil ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA054328195	GCA054328195	Permafrost soil				,  ,  ,  , permafrost soil ,  , permafrost soil , methane hotspot , soil ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA963695265	GCA963695265	Peatland				,  ,  ,  , soil ,  , Bogs , mires and fens ,  , not collected ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA963701995	GCA963701995	Freshwater				,  ,  ,  , sediment ,  , Freshwater ,  , not collected ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA963715615	GCA963715615	Freshwater				,  ,  ,  , sediment ,  , Freshwater ,  , not collected ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA963720465	GCA963720465	Freshwater				,  ,  ,  , sediment ,  , Freshwater ,  , not collected ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA963748445	GCA963748445	Freshwater				,  ,  ,  , sediment ,  , Freshwater ,  , not collected ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA963813865	GCA963813865	Peatland				,  ,  ,  , soil ,  , Bogs , mires and fens ,  , not collected ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA964354275	GCA964354275	Sediment				,  ,  ,  , sediment metagenome ,  , terrestrial ,  , terrestrial ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA964355295	GCA964355295	Sediment				,  ,  ,  , sediment metagenome ,  , terrestrial ,  , terrestrial ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA964505105	GCA964505105	Freshwater				,  ,  ,  , freshwater metagenome ,  , aquatic ,  , aquatic ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCA964557335	GCA964557335	Sediment				,  ,  ,  , sediment metagenome ,  , terrestrial ,  , terrestrial ,  ,  ,  ,  ,  , -	methanoflorens_metadata.txt
+GCF000251105	GCF000251105	Rice field			HZ254	HZ254 isolate from Chinese rice field soil	https://doi.org/10.1371/journal.pone.0035279
+GCF021023085	GCF021023085	Marine sediment				marine sediment CWC-04 -	methanoflorens_metadata.txt
+NAY3300025446b16	NAY3300025446b16	Peatland				Peatland microbial communities from Minnesota , USA , analyzing carbon cycling and trace gas fluxes - June2015DPH_16_100 Peatland	methanoflorens_metadata.txt
+NAY3300025496b14	NAY3300025496b14	Peatland				Peatland microbial communities from Minnesota , USA , analyzing carbon cycling and trace gas fluxes - June2015DPH_13_40 Peatland	methanoflorens_metadata.txt
+SOIL100000033	SOIL100000033	Tundra soil				United States , North America , soil , Tundra	methanoflorens_metadata.txt
+SOIL100000034	SOIL100000034	Tundra soil				United States , North America , soil , Tundra	methanoflorens_metadata.txt
+SOIL100000035	SOIL100000035	Wetland soil				Germany , Europe , soil , Wetland	methanoflorens_metadata.txt
+SOIL100000037	SOIL100000037	Wetland soil				Colombia , South America , soil , Wetland	methanoflorens_metadata.txt
+SOIL100000038	SOIL100000038	Wetland soil				Colombia , South America , soil , Wetland	methanoflorens_metadata.txt
+SOIL100000040	SOIL100000040	Wetland soil				Colombia , South America , soil , Wetland	methanoflorens_metadata.txt
+SOIL100000041	SOIL100000041	Wetland soil				Colombia , South America , soil , Wetland	methanoflorens_metadata.txt
+SOIL100000042	SOIL100000042	Wetland soil				Colombia , South America , soil , Wetland	methanoflorens_metadata.txt
+SOIL100000043	SOIL100000043	Wetland soil				Colombia , South America , soil , Wetland	methanoflorens_metadata.txt

@@ -12,6 +12,9 @@ ap.add_argument("run", type=Path)
 ap.add_argument("panel", type=Path)
 ap.add_argument("output", type=Path)
 ap.add_argument(
+    "--biomes", type=Path, help="Audited habitat table for the bin_32-only analysis"
+)
+ap.add_argument(
     "--screen",
     action="store_true",
     help="Use FastTree support in the preliminary proof",
@@ -28,7 +31,37 @@ def read(f):
 
 cov = {r["tip"]: r for r in read(d / "coverage.tsv")}
 names = {r["tip"]: r for r in read(args.panel)}
-assert set(names) == set(cov) and len(names) == 93
+with_habitat = args.biomes is not None
+assert set(names) == set(cov) and len(names) == (92 if with_habitat else 93)
+if with_habitat:
+    rows = read(args.biomes)
+    metadata = {r["tip"]: r for r in rows}
+    assert (
+        len(rows) == len(names)
+        and set(metadata) == set(names)
+        and "bin_93" not in names
+    )
+    for tip, r in metadata.items():
+        assert r["accession"] == names[tip]["accession"].removeprefix("outgroup_")
+    habitat_colours = {
+        colour: habitats
+        for colour, habitats in [
+            (
+                "#437397",
+                ["Active layer", "Permafrost", "Permafrost soil", "Tundra soil"],
+            ),
+            (
+                "#1F766B",
+                ["Peat", "Peatland", "Wetland soil", "Bog", "Wet sedge", "Floodplain"],
+            ),
+            ("#7C6196", ["Freshwater", "Marine sediment", "Groundwater"]),
+            ("#846435", ["Rice field", "Soil", "Bioreactor"]),
+            ("#687179", ["Sediment", "Core sediment"]),
+            ("#A53429", ["Ancient sediment"]),
+        ]
+    }
+    hues = {s: c for c, groups in habitat_colours.items() for s in groups}
+    qualifiers = {"Incubation": "*", "Mesocosm": "†", "Unassigned": "‡", "": ""}
 current = {x for x, v in names.items() if v["source"] == "current"}
 focal = current - {"OUT"}
 outgroup = frozenset(
@@ -164,7 +197,7 @@ plt.rcParams.update(
 )
 fig = plt.figure(figsize=(180 / 25.4, 258 / 25.4))
 ax = fig.add_axes([0.026, 0.018, 0.96, 0.966])
-ax.set_xlim(-0.03, 1.90)
+ax.set_xlim(-0.03, 2.40 if with_habitat else 1.90)
 ax.set_ylim(-5, 96)
 ax.axis("off")
 ink = "#26323B"
@@ -232,11 +265,28 @@ for n in tree.get_terminals():
         fontsize=5.45,
         fontweight="bold" if tag.startswith("bin_") else "normal",
     )
+    shift = 0.50 if with_habitat else 0
+    if with_habitat:
+        rec = metadata[tag]
+        habitat = rec["habitat"]
+        ax.add_patch(
+            Rectangle((1.603, h - 0.33), 0.012, 0.66, color=hues[habitat], lw=0)
+        )
+        ax.text(
+            1.637,
+            h,
+            habitat + qualifiers[rec["treatment"]],
+            va="center",
+            fontsize=5.3,
+            color=ink,
+        )
     fraction = float(cov[tag]["fraction"])
     for w, col in [(1, "#E6E9EA"), (fraction, co if tag in current else "#89969B")]:
-        ax.add_patch(Rectangle((1.603, h - 0.206), 0.158 * w, 0.412, color=col, lw=0))
+        ax.add_patch(
+            Rectangle((1.603 + shift, h - 0.206), 0.158 * w, 0.412, color=col, lw=0)
+        )
     ax.text(
-        1.887,
+        1.887 + shift,
         h,
         f"{fraction * 100:.1f}",
         va="center",
@@ -245,7 +295,16 @@ for n in tree.get_terminals():
         fontsize=5.2,
     )
 ax.text(1.044, 94, "Genome", weight="bold", color=ink)
-ax.text(1.887, 94, "Called sites (%)", ha="right", weight="bold", color=ink)
+if with_habitat:
+    ax.text(1.603, 94, "Source habitat", weight="bold", color=ink)
+    ax.text(
+        0.02,
+        -0.98,
+        "* Incubation      † Mesocosm      ‡ Treatment unknown",
+        fontsize=5.2,
+        color=ink,
+    )
+ax.text(1.887 + shift, 94, "Called sites (%)", ha="right", weight="bold", color=ink)
 scale = next(s for s in [0.1, 0.05, 0.02, 0.01, 0.005] if s < mx * 0.25)
 line([0.02, 0.02 + scale / mx], [-2.25, -2.25], w=0.8)
 ax.text(0.02, -3.95, f"{scale:g} substitutions per amino acid site", color=ink)
@@ -255,7 +314,9 @@ legend = [
     ("Focal outgroup", "#79538A", "o"),
     ("Local support ≥0.95" if args.screen else "SH-aLRT ≥80 and UFBoot ≥95", ink, "o"),
 ]
-for pos, (lab, col, mark) in zip([0.605, 0.923, 1.263, 1.569], legend):
+for pos, (lab, col, mark) in zip(
+    [0.76, 1.13, 1.55, 1.96] if with_habitat else [0.605, 0.923, 1.263, 1.569], legend
+):
     ax.plot(pos, -2.55, mark, ms=3, mfc=col, mec="none")
     ax.text(pos + 0.017, -2.55, lab, va="center", fontsize=5.1, color=ink)
 if args.screen:
@@ -267,6 +328,8 @@ for text in ax.texts:
     assert bounds.x0 >= 0 and bounds.x1 <= fig.bbox.width + 1, text.get_text()
     if text.get_position()[0] == 1.044:
         assert bounds.x1 < ax.transData.transform((1.596, 0))[0], text.get_text()
+    if text.get_position()[0] == 1.637:
+        assert bounds.x1 < ax.transData.transform((2.096, 0))[0], text.get_text()
 for ext in ("pdf", "png"):
     fig.savefig(o / ("Marker-tree." + ext), dpi=600)
 fig.savefig(o / "Preview.png", dpi=155)

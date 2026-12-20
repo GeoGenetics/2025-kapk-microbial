@@ -16,7 +16,9 @@ for n in foc.get_terminals():
     n.name = ids[n.name]
 assert len(focal) == 22 and {n.name for n in foc.get_terminals()} == focal
 seq = {r.id: str(r.seq) for r in SeqIO.parse(run / "trimmed.faa", "fasta")}
-assert set(seq) == {r["tip"] for r in panel}
+excluded = {"bin_93"} if "--bin32-only" in sys.argv[4:] else set()
+assert set(seq) == {r["tip"] for r in panel} - excluded
+focal = focal - excluded
 alphabet = set("ARNDCQEGHILKMFPSTWYV")
 
 # A variable column needs two observed states. An informative one needs at
@@ -36,7 +38,7 @@ with (dest / "Resolution.tsv").open("w") as stream:
     )
     for label, tips in [
         ("broad", set(seq)),
-        ("clock_panel", focal),
+        ("clock_panel" if not excluded else "shared_tips", focal),
         ("ingroup", focal - {"OUT"}),
         ("modern_ingroup", focal - {"OUT", "bin_32", "bin_93"}),
     ]:
@@ -78,22 +80,23 @@ with (dest / "Marker-pairs.tsv").open("w") as stream:
         n, j = dist(a, b)
         assert n > 0
         print(a, b, n, j, round(100 * (1 - j / n), 5), file=stream, sep="\t")
-with (dest / "Matched-sites.tsv").open("w") as stream:
-    print(
-        "third_genome",
-        "shared_residues",
-        "bin32_differences",
-        "bin93_differences",
-        "between_KapK",
-        sep="\t",
-        file=stream,
-    )
-    for x in sorted(focal - {"bin_32", "bin_93"}):
-        n, a = dist(x, "bin_32", ["bin_93"])
-        k, b = dist(x, "bin_93", ["bin_32"])
-        h, c = dist("bin_32", "bin_93", [x])
-        assert n == k == h and abs(a - b) <= c <= a + b
-        print(x, n, a, b, c, sep="\t", file=stream)
+if not excluded:
+    with (dest / "Matched-sites.tsv").open("w") as stream:
+        print(
+            "third_genome",
+            "shared_residues",
+            "bin32_differences",
+            "bin93_differences",
+            "between_KapK",
+            sep="\t",
+            file=stream,
+        )
+        for x in sorted(focal - {"bin_32", "bin_93"}):
+            n, a = dist(x, "bin_32", ["bin_93"])
+            k, b = dist(x, "bin_93", ["bin_32"])
+            h, c = dist("bin_32", "bin_93", [x])
+            assert n == k == h and abs(a - b) <= c <= a + b
+            print(x, n, a, b, c, sep="\t", file=stream)
 
 
 def splits(t):
@@ -117,7 +120,7 @@ def splits(t):
 
 
 nuc = splits(foc)
-assert len(nuc) == 19
+assert len(nuc) == len(focal) - 3
 runs = [("FastTree", run / "checks/all/tree.nwk")]
 if (run / "broad.iqtree").exists():
     assert "Total wall-clock time used" in (run / "broad.iqtree").read_text()
@@ -134,7 +137,7 @@ with (dest / "Focal-splits.tsv").open("w") as f:
     )
     for method, path in runs:
         prot = splits(Phylo.read(path, "newick"))
-        assert len(prot) == 19
+        assert len(prot) == len(focal) - 3
         common = nuc.keys() & prot.keys()
         print(method, "shared focal splits", len(common), "of", len(nuc))
         if method == "IQ-TREE":

@@ -131,6 +131,11 @@ ap = argparse.ArgumentParser()
 ap.add_argument("source", type=Path)
 ap.add_argument("output", type=Path)
 ap.add_argument("--jobs", type=int, default=8)
+ap.add_argument(
+    "--bin32-only",
+    action="store_true",
+    help="Exclude bin_93 before prediction and alignment",
+)
 args = ap.parse_args()
 source = args.source.resolve()
 out = args.output.resolve()
@@ -138,6 +143,16 @@ out.mkdir(parents=True, exist_ok=False)
 panel = list(csv.DictReader((source / "panel.tsv").open(), delimiter="\t"))
 tags = [r["tip"] for r in panel]
 assert len(tags) == len(set(tags)) == len({r["sha256"] for r in panel}) == 93
+if args.bin32_only:
+    panel = [r for r in panel if r["tip"] != "bin_93"]
+    tags = [r["tip"] for r in panel]
+    assert len(tags) == 92 and "bin_32" in tags
+    with (out / "panel.tsv").open("w") as stream:
+        writer = csv.DictWriter(
+            stream, fieldnames=list(panel[0]), delimiter="\t", lineterminator="\n"
+        )
+        writer.writeheader()
+        writer.writerows(panel)
 markers = sorted(p.stem for p in (source / "markers").glob("*.hmm"))
 assert len(markers) == 38
 # The archived profiles mix HMMER3/b and 3/f records. Convert individually.
@@ -165,7 +180,11 @@ with ThreadPoolExecutor(args.jobs) as pool:
                 print(t, m, state, p, len(seq), file=f, sep="\t")
     print(
         "Single-copy markers:",
-        [(t, sum(v[0] == "single" for v in records[t].values())) for t in tags[:22]],
+        [
+            (r["tip"], sum(v[0] == "single" for v in records[r["tip"]].values()))
+            for r in panel
+            if r["source"] == "current"
+        ],
         flush=True,
     )
     with open(out / "marker-occupancy.tsv", "w") as f:
