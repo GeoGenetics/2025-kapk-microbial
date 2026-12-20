@@ -4,7 +4,7 @@ R scripts for Fernandez-Guerra et al. 2025. Run from the `analysis/` directory.
 
 ## Data
 
-Use the [revision data manifest](../analysis/.scripts/ERDA.md) with the matching code. The revised archives are staged separately pending release. The [previous release](https://files.metagenomics.eu/2025-kapk-microbial-v2/) retains the earlier analysis.
+Use the [revision data manifest](../analysis/.scripts/ERDA.md) with the matching code. The revised archives are staged separately pending release. The previous analysis files are hosted at files.metagenomics.eu as [v2 data](http://files.metagenomics.eu/2025-kapk-microbial-v2/data.tar.gz) and [v2 results](http://files.metagenomics.eu/2025-kapk-microbial-v2/results.tar.gz). The ERDA DOIs identify the [re-extraction reads](https://doi.org/n59w) and the [taxonomic database](https://doi.org/n6ks).
 
 Start with a clean checkout. Set `ERDA` to the absolute path of the downloaded directory.
 
