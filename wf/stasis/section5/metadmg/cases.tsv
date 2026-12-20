@@ -1,0 +1,7 @@
+32	global	both
+32	local	both
+93	global	both
+93	local	both
+32	global	outer
+93	global	outer
+93	local	outer
