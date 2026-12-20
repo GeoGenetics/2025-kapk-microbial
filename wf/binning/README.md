@@ -1,27 +1,108 @@
-# Binning in the Kap København revision
+# Whole-assembly binning
 
-## Community catalogue (Supplementary Table 19)
+The revision uses two AMBER runs. Both grouped all contigs at least
+1,001 bp long in their respective assemblies. We identified the
+*Methanoflorens* bin after clustering. Each run has its own numbering
+scheme. Use the collection and bin name together.
 
-This Snakefile describes the original community analysis of 119_50. The 80 resolved bins have a separate numbering scheme from the two Figure 7 genomes. The archived quality reports remain the source of the community table.
+| Collection | AMBER revision | Encoder / random seed | Eligible contigs | Assigned contigs | Bins | Figure 7 |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| `119_50` | `bd342d753a80863e8ba926703eb30ba7e081c55c` | 42 / 1006 | 28,162 | 25,679 | 53 | `bin_32` |
+| `long_unmerged` | `ff49354e8cd6f768d084675298e4f9aa1e9aaced` | 44 / 3141 | 92,537 | 76,189 | 132 | `bin_93` |
 
-The three AMBER binning jobs in array 14411530 record commit f2457459693de2fedd3d3bc40e7b9b0ff052f5ca. Each job logged an initial encoder seed of 42 and internal restart seeds of 862081050 and 713448392. The launcher at that commit, testing/run_winning.sh, specifies random seed 1006. The job output confirms the encoder seeds but does not print the random seed. Each invocation used three encoder restarts and 25 Leiden restarts. The three jobs yielded 55, 55 and 56 bins. Each yielded 11 high-quality bins. Equal counts do not guarantee identical membership.
+Both runs used internal encoder restarts and the edge mismatch penalty.
+Neither used `amber resolve`. The 119_50 run used one archived reassigned
+BAM. Its header records Bowtie2 but does not identify the reassignment
+program. For the long-unmerged co-assembly, three BAMs supplied mapped
+primary records from S13, S16 and S17 (`samtools view -b -F 2308`).
+A primary record can represent a read with multiple reported placements.
+The two collections overlap in sediment provenance. Their 185 bins are
+not a count of distinct populations.
 
-The subsequent resolve job 14423209 combined the three run.abin files at bandwidth 0.2 with min-cobin-frac 0.667 and 25 restarts. The archived resolve log identifies the inputs. Its exact build commit is unrecorded. Use a compatible executable providing the bin and resolve subcommands. The environment and data paths in config.yaml are placeholders. Run Snakemake from this directory. The configuration is a reconstruction of the logged settings. It cannot guarantee byte-identical regeneration on a different build or GPU.
+## Verify the archived bins and assess quality
 
-## Figure 7
+Use Python 3.11 or later, the two complete unpolished AMBER output
+directories and [CheckM2 1.1.0](envs/checkm2.yaml) with its reference
+database configured. Each AMBER directory must contain `bin_*.fa`,
+`bin_stats.tsv` and `damage_per_bin.tsv`. Use a fresh working directory
+and a short, writable scratch path for `TMPDIR`.
 
-Use the [Section 5 workflow](../stasis/section5/README.md) for the two Methanoflorens MAGs. Both focal runs used AMBER's internal partition consensus and an edge penalty for discordant damage or tetranucleotide composition. The three-run community resolve step applies only to the community catalogue.
+```bash
+# Set WF to this directory, ORIGINAL and LONG to the AMBER directories.
+python3 "$WF/catalogue.py" --original "$ORIGINAL" --long-unmerged "$LONG" \
+  --stage genomes
+checkm2 predict -i genomes -x fa -o qc --allmodels --threads 24
+python3 "$WF/catalogue.py" --original "$ORIGINAL" --long-unmerged "$LONG" \
+  --report qc/quality_report.tsv --output bins-quality.tsv
+```
 
-| Reconstruction | Assembly | AMBER bin commit | Encoder / random seed | Raw contigs | bp |
-| --- | --- | --- | --- | ---: | ---: |
-| Community bin_4 | 119_50 | f245745, then resolve | see above | 446 | 1,909,540 |
-| Figure 7 bin_32 | same 119_50 | bd342d753a80863e8ba926703eb30ba7e081c55c | 42 / 1006 | 381 | 1,807,306 |
-| Figure 7 bin_93 | S13, S16, S17 long-unmerged | ff49354e8cd6f768d084675298e4f9aa1e9aaced | 44 / 3141 | 489 | 866,507 |
+The [manifest](bins.tsv) records the FASTA checksum and dimensions of
+every bin. The script checks the inputs before creating uniquely named
+links and requires one CheckM2 record per bin. It reports both completeness
+estimates and uses the model selected by CheckM2. The thresholds are
+≥50% completeness with <10% contamination and ≥90% with <5%, respectively.
+The first count includes the second. These thresholds alone do not confer
+a MIMAG quality designation.
 
-The 119_50 assembly came from the archived MEGAHIT run of 31 October 2025. The three-seed validation of 1 December 2026 started from that assembly and its reassigned BAM. Its contig vote shared 377 identical contigs (1,798,124 bp) with the archived focal bin. That vote was a sensitivity analysis. The community bin_4 shares 335 identical contigs (1,695,839 bp) with the archived focal bin. Community bin_32 is bacterial and shares none.
+The `AMBER_` fields come from `damage_per_bin.tsv` at binning time.
+Use the separate [Section 5 workflow](../stasis/section5/README.md) for
+polishing, independent damage measurements and the genome comparisons.
+The [earlier workflow](historical/) is retained only for provenance.
 
-The long co-assembly was built on 5 December 2026. After binning, the target was identified by the union of matching alignment spans on the original bin_32, requiring alignments of at least 500 bp and at least 97% identity. The two leading scores were 749,820 bp and 2,510 bp. This reference-guided identification matters when interpreting similarity. Jobs 24865686 and 24881415 produced byte-identical bin_93 sequences using the same seeds. The extended bin_93 is a separate recruitment sensitivity.
+## Classification and supplementary table
 
-## Diagnostic control
+[The publication table](catalogue.tsv) contains the 185 original bin records.
+Use the archived values for an exact graphical replay. In a new analysis
+assess both assemblies in a single CheckM2 batch. Small numerical differences
+can occur when the input batch changes. The selected model, both predictions
+and the contig and sequence counts are retained for each bin.
 
-The paired penalty-off and penalty-on runs at bd342d7 used the same assembly, mappings, seeds and other settings. Of the 27 contigs previously flagged as attracting anomalous mappings (51,836 bp), the corresponding bins contained 27 and zero, respectively. All four contigs underlying the focal protein panel were retained in both. The diagnostic targets that specific list. It does not measure all possible contamination. The final CheckM2 values use the common manuscript quality assessment, separate from the development comparison.
+| Assembly | Bins | ≥50% complete and <10% contamination | ≥90% complete and <5% contamination |
+| --- | ---: | ---: | ---: |
+| 119_50 | 53 | 20 | 9 |
+| Pooled long unmerged | 132 | 64 | 32 |
+
+The following commands select the 84 bins in the first threshold group.
+Run the two classifiers in their respective environments, with GTDB release
+226 and the GUNC proGenomes 2.1 DIAMOND database. Set `GTDBTK_DATA_PATH`
+and `GUNC_DB` to their local paths. Preserve the GTDB-Tk `align/` directory to report insufficient alignment coverage. The two classification jobs are independent.
+
+```bash
+python3 "$WF/annotate.py" bins-quality.tsv qc/quality_report.tsv \
+  provisional.tsv --stage selected --genomes genomes
+mkdir -p taxonomy/gunc
+gtdbtk classify_wf --genome_dir selected --out_dir taxonomy/gtdbtk \
+  --extension fa --cpus 24 --pplacer_cpus 16 --skip_ani_screen
+gunc run --input_dir selected --out_dir taxonomy/gunc --db_file "$GUNC_DB" --threads 20
+python3 "$WF/annotate.py" bins-quality.tsv qc/quality_report.tsv \
+  catalogue.tsv --taxonomy taxonomy
+Rscript "$WF/../../analysis/scripts/generate_mag_table.R" catalogue.tsv results
+```
+
+The result is `results/tables/sup_table_7.xlsx` (Supplementary Table 19).
+The archived workbook is never edited. Figure 7 and Table 26 take the
+native-bin quality values from the same catalogue. Panel A retains a separate
+estimate for the expanded co-assembly bin. That sensitivity analysis does
+not add another bin to this catalogue.
+
+## Comparison on the 119_50 assembly
+
+[Replicate counts](benchmark.tsv) use the selected CheckM2 1.1.0 estimates
+from each run and the two thresholds above. The five COMEBin embedding
+tables contain the same 28,162 contig IDs as the AMBER input. The three
+SemiBin2 feature tables contain the 7,000 assembly contigs of at least
+2,500 bp. All logs name `mapped.reassigned.bam`. COMEBin used a temporary
+copy with no archived checksum. The comparison describes the yields of the
+tested workflows. Their length filters and numbers of replicates differ.
+
+## Repeating quality estimates
+
+[All bins](checkm2.tsv) were assessed together. The [pair-only
+control](checkm2-pair-only.tsv) used the same two FASTAs, database,
+CheckM2 version and model-selection rule with eight threads. In that run,
+bin_32 had 93.75% completeness and 1.73% contamination, compared with
+93.75% and 1.70% in the catalogue. For bin_93 the corresponding values
+were 57.54% and 0% compared with 57.44% and 0%. Both runs selected the
+General model for both bins. The experiment changes batch composition
+and thread count together, so it cannot identify the cause of the small
+differences. Neither bin crosses a threshold.

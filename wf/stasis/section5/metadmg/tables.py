@@ -1,4 +1,4 @@
-"""Write Supplementary Table 26 from checked TSVs, retaining the original S19 catalogue separately."""
+"""Write Supplementary Table 26 from checked TSVs, retaining the two-run S19 catalogue separately."""
 
 import sys
 from pathlib import Path

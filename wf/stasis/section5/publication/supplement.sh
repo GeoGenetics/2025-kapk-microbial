@@ -14,6 +14,7 @@ export out cache TMPDIR="$cache/tmp" OPENBLAS_NUM_THREADS=1
 mkdir -p "$out"/{Tables,Extended-Data,Supplementary-Data,Verification} "$cache"/{tmp,corrected,rows,render}
 cd "$cache"
 python3 "$code/prepare.py"
+python3 "$code/../../../binning/check_catalogue.py" "$code/../../../binning/catalogue.tsv" corrected/sup_table_7.xlsx
 python3 "$code/inline.py"
 python3 "$code/figures.py"
 python3 "$code/extract.py" > "$out/Verification/worksheet-counts.tsv"

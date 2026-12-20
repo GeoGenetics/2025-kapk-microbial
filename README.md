@@ -74,7 +74,7 @@ Read preprocessing, mapping to the hires taxonomic database, filterBAM filtering
 DART gene prediction on ancient reads, MMseqs2 search against KEGG/CAZy databases, damage annotation via AGP, and per-sample aggregation.
 
 ### MAG quality assessment (`wf/binning/`)
-CheckM2 completeness/contamination, GUNC chimerism detection, and GTDB-Tk phylogenetic classification of recovered MAGs.
+The [bin catalogue](wf/binning/README.md) verifies all 53 bins from 119_50 and 132 from the pooled long-unmerged assembly, then joins CheckM2 estimates and AMBER damage measurements by run and bin identifier.
 
 ### Methanoflorens (`wf/stasis/`)
 The [revision workflow](wf/stasis/README.md) compares the original and long-extraction genomes with modern relatives. The [publication scripts](wf/stasis/section5/publication/README.md) reproduce the figures and tables from frozen inputs.

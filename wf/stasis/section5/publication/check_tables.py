@@ -105,7 +105,7 @@ def compare(workbooks, published):
                 # eight-digit display first can send a rounding tie either way.
                 for directory, tag in [(workbooks, key), (published, key + "-ref")]:
                     extract(directory / name, book, j, tag, report=False, precision=15)
-                observed = Counter(read(folder / (key + ".jsonl"), 2, key))
+                observed = Counter(read(folder / (key + ".jsonl"), 4 if key == "S19" else 2, key))
                 expected = Counter(read(folder / (key + "-ref.jsonl"), 4, key))
                 extra = (observed - expected).total()
                 missing = (expected - observed).total()

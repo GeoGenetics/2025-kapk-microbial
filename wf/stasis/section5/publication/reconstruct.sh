@@ -13,6 +13,7 @@ cp -R "$inputs"/{structure,plot,toolik} "$work/"
 cp "$code"/structure/*.py "$work/structure/"
 cp "$code"/plot/* "$work/plot/"
 cp "$code"/toolik.py "$work/toolik/"
+python3 "$code/../../../binning/update_quality.py" "$inputs/plot/panel-A-tips.tsv" "$work/plot/panel-A-tips.tsv"
 cd "$work/toolik"
 python3 toolik.py
 cd "$work/structure"

@@ -48,7 +48,9 @@ if [[ "$mode" == figure || "$mode" == all ]]; then
     fig="$dest/figure/proof"
     python3 "$pub/structure/verify_display.py" "$fig" "$dest/figure/structure/predictions" "$replay/source.fa"
     python3 "$pub/palette/check_render.py" "$dest/figure" "$dest/Rendered-sites.tsv"
-    for table in Tree-identity Tree-order Figure-sites Highlighted-residues; do
+    python3 "$pub/../../../binning/update_quality.py" "$inputs/expected/Tree-order.tsv" "$dest/Tree-order.tsv"
+    cmp "$dest/Tree-order.tsv" "$fig/Tree-order.tsv"
+    for table in Tree-identity Figure-sites Highlighted-residues; do
         cmp "$inputs/expected/$table.tsv" "$fig/$table.tsv"
     done
 fi

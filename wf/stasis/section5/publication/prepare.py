@@ -1,5 +1,5 @@
 from pathlib import Path
-import os, hashlib, shutil, zipfile, openpyxl
+import subprocess, os, hashlib, shutil, zipfile, openpyxl
 from lxml import etree as ET
 
 
@@ -9,7 +9,8 @@ def sha(p):
 
 dest = Path("corrected")
 inp = Path(os.environ["input"])
-note = "Community catalogue only. The bin_32 in this table is distinct from the 119_50 bin_32 in Fig. 7. Bin numbers are specific to each AMBER run."
+repo = Path(__file__).resolve().parents[4]
+catalogue = repo / "wf/binning/catalogue.tsv"
 for line in Path(__file__).with_name("workbook.sha256").read_text().splitlines():
     expected, f = line.split()
     src = inp / f
@@ -41,49 +42,19 @@ for line in Path(__file__).with_name("workbook.sha256").read_text().splitlines()
         shutil.copy2(src, dst)
         assert sha(dst) == expected
         continue
-    with zipfile.ZipFile(src) as z, zipfile.ZipFile(dst, "w") as new:
-        for info in z.infolist():
-            dat = z.read(info)
-            if info.filename == "xl/worksheets/sheet1.xml":
-                t = ET.fromstring(dat)
-                ns = "{" + t.nsmap[None] + "}"
-                data = t.find(ns + "sheetData")
-                assert not t.findall(".//" + ns + 'c[@r="A2"]')
-                row = data.find(ns + 'row[@r="2"]')
-                if row is None:
-                    row = ET.Element(ns + "row", r="2")
-                    data.insert(1, row)
-                assert not list(row)
-                row.set("ht", "26")
-                row.set("customHeight", "1")
-                c = ET.SubElement(row, ns + "c", r="A2", t="inlineStr")
-                ET.SubElement(ET.SubElement(c, ns + "is"), ns + "t").text = note
-                mc = ET.Element(ns + "mergeCells", count="1")
-                ET.SubElement(mc, ns + "mergeCell", ref="A2:K2")
-                assert not t.findall(ns + "mergeCells")
-                t.insert(t.index(t.find(ns + "autoFilter")) + 1, mc)
-                dat = ET.tostring(t, encoding="utf-8")
-            new.writestr(info, dat)
-    with zipfile.ZipFile(src) as z, zipfile.ZipFile(dst) as y:
-        assert z.namelist() == y.namelist()
-        assert [n for n in z.namelist() if z.read(n) != y.read(n)] == [
-            "xl/worksheets/sheet1.xml"
-        ]
-    a = openpyxl.load_workbook(src).active
-    b = openpyxl.load_workbook(dst).active
-    assert (
-        b["A2"].value == note
-        and a.auto_filter.ref == b.auto_filter.ref
-        and a.freeze_panes == b.freeze_panes
-    )
-    for row in a:
-        for cell in row:
-            if cell.row != 2:
-                assert (cell.value, cell.style_id) == (
-                    b[cell.coordinate].value,
-                    b[cell.coordinate].style_id,
-                )
-    assert b["A19"].value == "bin_32" and b["B19"].value == 80.08
+    # Rebuild S19 from the current runs. The input archive is read-only.
+    subprocess.run([os.environ.get("RSCRIPT", "Rscript"),
+                    str(repo / "analysis/scripts/generate_mag_table.R"),
+                    str(catalogue), "binning"], check=True)
+    shutil.copyfile(Path("binning/tables") / f, dst)
+    ws = openpyxl.load_workbook(dst, read_only=True).active
+    rows = list(ws.values)[3:]
+    assert len(rows) == 185 and len({r[:2] for r in rows}) == 185
+    assert {r[:2] for r in rows if r[2]} == {
+        ("119_50", "bin_32"), ("long_unmerged", "bin_93")
+    }
+    assert sum(r[4] >= 50 and r[5] < 10 for r in rows) == 84
+    assert sum(r[4] >= 90 and r[5] < 5 for r in rows) == 41
 for f in dest.glob("*.xlsx"):
     shutil.copy2(f, Path(os.environ["out"]) / "Tables" / f.name)
-print("Verified 8 workbook copies, S8 M523 and S19 A2 only. Sources unchanged.")
+print("Verified 8 workbook copies, S8 M523 and regenerated S19. Sources unchanged.")

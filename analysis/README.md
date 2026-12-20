@@ -34,7 +34,7 @@ bash scripts/13--methanoflorens.sh unpack "$ERDA" revision
 | `12--summary-tables.R` | Source tables for S1–S11 and S20–S24 |
 | `13--methanoflorens.sh` | Methanoflorens comparisons, clock estimates, Fig. 7 and supplementary material |
 | `generate_dart_tables.R` | DART supplementary tables |
-| `generate_mag_table.R` | MAG quality table (CheckM2 + GUNC + GTDB-Tk) |
+| `generate_mag_table.R` | Supplementary Table 19 for the two AMBER runs |
 | `rerender_heatmap.R` | Functional heatmap figure |
 
 Auxiliary scripts (simulations, benchmarks, sourcetracker curation) are in `scripts/extra/`.
@@ -43,16 +43,15 @@ Auxiliary scripts (simulations, benchmarks, sourcetracker curation) are in `scri
 
 Run `bash scripts/13--methanoflorens.sh all revision paper` for the [publication outputs](../wf/stasis/section5/publication/README.md). Use a new output directory. Scripts 01–12 use the community archives. Several write intermediates under `results/`, so work on a fresh extraction. Create a writable temporary directory and set `TMPDIR` before starting R.
 
-The R table scripts write analysis tables under `results/tables/`. Script 12 produces workbooks 1–3 and 8. Run `generate_dart_tables.R` for workbooks 5–6 and `generate_mag_table.R` for workbook 7. The custom KEGG definitions in workbook 4 are supplied. The publication step reads the archived editorial workbooks separately and validates its two cell changes. Community MAG numbers in S19 are specific to their AMBER run.
+The R table scripts write analysis tables under `results/tables/`. Script 12 produces workbooks 1–3 and 8. Run `generate_dart_tables.R` for workbooks 5–6 and `generate_mag_table.R` for workbook 7. The custom KEGG definitions in workbook 4 are supplied. The publication step reads the archived editorial workbooks separately and corrects S8 and regenerates S19 from the [two runs](../wf/binning/README.md).
 
-## MIMAG quality thresholds
+## Bin quality
 
-Applied in `generate_mag_table.R`:
-- **HQ**: completeness ≥ 90%, contamination < 5%
-- **MQ**: completeness ≥ 50%, contamination < 10%
-- **LQ**: all others
-
-Strict MIMAG also requires rRNA genes + ≥18 tRNAs for HQ; not applied here due to ancient DNA fragmentation. GUNC pass/fail is reported separately.
+From `analysis/`, run `Rscript scripts/generate_mag_table.R ../wf/binning/catalogue.tsv results`.
+This requires Python 3 and the R package openxlsx. The CheckM2 thresholds
+are ≥50% completeness and <10% contamination, with ≥90% and <5% recorded
+separately. Full MIMAG categories require additional criteria. Use the
+assembly and bin identifiers together when joining tables.
 
 ## Helper libraries
 

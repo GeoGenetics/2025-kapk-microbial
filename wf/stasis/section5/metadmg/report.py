@@ -32,6 +32,10 @@ def contigs(path):
 
 qc = read(replay / "frozen/plot/QC.tsv").set_index("tip")
 order = read(replay / "expected/Tree-order.tsv").set_index("tip")
+quality = read(Path(__file__).resolve().parents[3] / "binning/catalogue.tsv").set_index("Name")
+for name, key in [("bin_32", "119_50__bin_32"), ("bin_93", "long_unmerged__bin_93")]:
+    for field in ["completeness", "contamination"]:
+        order.loc[name, "tree_assembly_" + field] = quality.loc[key, field]
 assert len(qc) == 22 and len(order) == 21
 targets = {}
 genomes = []

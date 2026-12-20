@@ -36,7 +36,8 @@ if __name__ == "__main__":
     with ThreadPoolExecutor(5) as pool:
         counts = list(pool.map(check_sheet, entries))
     total, number = map(sum, zip(*counts))
-    assert total == 170015
+    assert total == 170120
+    assert [int(r["Data rows"]) for r in entries if r["Table"]=="S19"] == [185]
     print("Worksheets", len(entries), "rows", total, "PNG pages", number)
     for f in out.rglob("*.png"):
         with Image.open(f) as im, fitz.open(f.with_suffix(".pdf")) as pdf:

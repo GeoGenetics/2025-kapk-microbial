@@ -1,5 +1,5 @@
 # AMBER Paper Workflow Configuration
-# Final production run for publication
+# Superseded three-run workflow. Only for reproducing the earlier draft.
 
 # Input data
 contigs: "/path/to/final.contigs.fa"
@@ -8,7 +8,7 @@ bam: "/path/to/mapped.reassigned.bam"
 # Output directory
 outdir: "results/paper_run"
 
-# AMBER parameters (winning configuration)
+# Historical AMBER parameters
 amber:
   binary: "/path/to/amber_gpu"
   hmm: "/path/to/checkm_markers_only.hmm"

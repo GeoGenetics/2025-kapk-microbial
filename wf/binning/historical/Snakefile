@@ -1,5 +1,5 @@
 # AMBER Paper Workflow
-# Community catalogue. See README.md for the separate Figure 7 runs.
+# Superseded three-run workflow. See ../README.md for the two current collections.
 #
 # Pipeline:
 #   1. amber bin (3 runs of the same configuration)

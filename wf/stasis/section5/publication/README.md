@@ -28,7 +28,7 @@ The first command verifies the five revision archives against checksums in this 
 | `supplement` | supplement/Tables, Extended-Data, Supplementary-Figures, Supplementary-Data and Verification |
 | `context` | Separate broad marker phylogeny for bin_32, with [additional dependencies](broad/README.md) |
 
-Use `bash scripts/13--methanoflorens.sh verify revision` to repeat the input checks. Set `JOBS` to change the number of table workers. The supplement includes eight workbooks, 24 worksheets, complete PDF and PNG copies, inline tables, Extended Data Figs. 1–11 and Supplementary Fig. 6.1. The source workbooks remain unchanged. The S8 correction and S19 scope note are documented in [the package note](package-note.txt).
+Use `bash scripts/13--methanoflorens.sh verify revision` to repeat the input checks. Set `JOBS` to change the number of table workers. The supplement includes eight workbooks, 24 worksheets, complete PDF and PNG copies, inline tables, Extended Data Figs. 1–11 and Supplementary Fig. 6.1. The source workbooks remain unchanged. The S8 correction and S19 replacement are documented in [the package note](package-note.txt).
 
 ## Scope
 
@@ -40,7 +40,7 @@ Use `bash scripts/13--methanoflorens.sh verify revision` to repeat the input che
 
 ## Community tables
 
-Extract the community archives as described in the [analysis README](../../../../analysis/README.md). The R scripts produce source tables. The publication workflow preserves the edited column labels, notes and formatting of the archived workbooks. To compare the R outputs with the published workbooks, run the following after the publication replay.
+Extract the community archives as described in the [analysis README](../../../../analysis/README.md). The R scripts produce source tables. The publication workflow preserves the archived editorial formatting for the other tables and rebuilds S19 from the [two AMBER runs](../../../binning/README.md). To compare the R outputs with the published workbooks, run the following after the publication replay.
 
 ```bash
 Rscript scripts/12--summary-tables.R
