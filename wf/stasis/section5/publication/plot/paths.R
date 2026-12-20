@@ -17,13 +17,13 @@ panelE=function(){
  x1=334;x2=983;cut=x2-(x2-x1)*prop
  glyph(62,512,paste(num(n),'amino acid sites'),ink,0,1.01,2)
  boxx(x1,502,cut-x1,20,'#DFE9E8')
- boxx(cut,502,x2-cut,20,'#AD2440')
+ boxx(cut,502,x2-cut,20,'#215E88')
  glyph((x1+cut)/2,512,sprintf('%.2f%% invariant',100*(1-prop)),ink,.5,.95,2)
- glyph(x2+14,512,sprintf('%.2f%% variable',100*prop),'#9F1834',0,.95,2)
+ glyph(x2+14,512,sprintf('%.2f%% variable',100*prop),'#215E88',0,.95,2)
  for(top in c(463,226)){
   first=top==463
   glyph(88,top-44,'bin_32',blue,1,.91,2)
-  glyph(88,top-78,'Alternative','#AD1731',1,.81,2)
+  glyph(88,top-78,'Alternative','#784108',1,.81,2)
   for(j in 1:3)glyph(88,top-104-22*j,c('Tibet','Chersky','Alaska')[j],regionCol[j],1,.85,2)
 
  }
@@ -54,7 +54,7 @@ panelE=function(){
   if(startsWith(k,'Mtr')){
    sc=subcols[substring(k,4)];L(min(x)-10,top-14,max(x)+10,top-14,sc,2)
   }
-  if(!startsWith(k,'Mtr'))L(min(x)-10,top-14,max(x)+10,top-14,switch(k,TyrRS='#387765',aIF1A='#387765',MCM='#795C8B',Mch='#976025'),2)
+  if(!startsWith(k,'Mtr'))L(min(x)-10,top-14,max(x)+10,top-14,switch(k,TyrRS=subcols[['TyrRS']],aIF1A='#387765',MCM=subcols[['MCM']],Mch='#976025'),2)
   glyph(mean(x),top,k,ink,.5,.89,2)
   v=as.matrix(z[,tips])
   Y=matrix(NA_real_,nrow=nrow(z),ncol=19)
@@ -79,8 +79,12 @@ panelE=function(){
    for(j in seq_along(lev[[i]])){
     y=yy[j];s=sum(Y[i,]==y,na.rm=TRUE)
     if(j==1 && !s)dot(x[i],y,'#B52B3E',8.55)
-    if(s)dot(x[i],y,if(j==1)'#EAF1F5' else '#FDE4E7',8.4,if(j==1)'#486E89' else '#D32942',.54)
-    glyph(x[i],y,lev[[i]][j],if(j==1 && !s)'white' else if(j==1)blue else '#A3152D',.5,.82,2)
+    if(s)dot(x[i],y,if(j==1)'#EAF1F5' else '#FFF0D6',8.4,if(j==1)'#486E89' else '#AA6412',.54)
+    glyph(x[i],y,lev[[i]][j],if(j==1 && !s)'white' else if(j==1)blue else '#784108',.5,.82,2)
+    if(j==1 && !s && k=='TyrRS'){
+      stopifnot(z$pos[i] %in% c(298,309,331,339,341,342))
+      polygon(x[i]+c(-3.2,0,3.2), y+c(17,11.8,17), col=ink, border=NA)
+    }
    }
    for(j in 1:3){
     call=v[i,t$region==regions[j]];n=sum(call!='-'&call!=z$aa[i]);y=top-104-22*j

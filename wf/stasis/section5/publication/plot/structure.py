@@ -13,18 +13,7 @@ def table(p):
 
 
 sites = pd.read_csv("Figure-sites.tsv", sep="\t")
-cols = dict(
-    E="C79A4A",
-    D="8975B1",
-    C="287FA7",
-    B="B0B998",
-    A="398675",
-    F="CA7761",
-    G="394B73",
-    H="A17094",
-    TyrRS="4D917D",
-    MCM="8872A0",
-)
+cols = table("subunits.tsv").set_index("protein")["hex"].to_dict()
 name = sys.argv[1]
 quality = int(sys.argv[2])
 nsites, ncomp = {"Mtr8": (37, 1421), "TyrRS": (21, 331), "MCM": (4, 664)}[name]
@@ -118,7 +107,7 @@ def rgb(code):
 
 for c, code in cols.items():
     cmd.set_color("kap" + c, rgb(code))
-cmd.set_color("varred", rgb("DF0B2C"))
+cmd.set_color("variant", rgb("170E40"))
 cmd.set_color("uncalled", rgb("CCCFCE"))
 cmd.hide("everything")
 cmd.show("cartoon", "fold")
@@ -141,7 +130,16 @@ assert (
     and cmd.count_atoms("fold & name CA & !nc") == ncomp
 )
 cmd.color("uncalled", "nc")
-cmd.color("varred", "vc")
+cmd.color("variant", "vc")
+if big:
+    # This protruding tail is neither a structural contact nor a connector.
+    # Hide only the contiguous, very-low-confidence N terminus in the display.
+    f = pred[pred.protein == "F"]
+    first = int(f.loc[f.pLDDT >= 50, "pos"].min())
+    tail = f[f.pos < first]
+    assert first == 25 and len(tail) == 24 and not tail.variable.any()
+    assert set(tail.chain) == {"F"} and (tail.pLDDT < 50).all()
+    cmd.hide("cartoon", "chain F and resi 1-24")
 cmd.show("sticks", "vc & (sidechain or name CA or (resn GLY & name N+C))")
 cmd.bg_color("white")
 for key, val in dict(

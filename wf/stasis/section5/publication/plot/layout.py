@@ -11,16 +11,7 @@ sites.to_csv("Highlights.tsv", sep="\t", index=False)
 d = pd.read_csv("work/Mtr8-coords.tsv", sep="\t")
 im = Image.open("Mtr8.png")
 w, h = im.size
-colors = dict(
-    E="C79A4A",
-    D="8975B1",
-    C="287FA7",
-    B="B0B998",
-    A="398675",
-    F="CA7761",
-    G="394B73",
-    H="A17094",
-)
+colors = pd.read_csv("subunits.tsv", sep="\t").set_index("protein")["hex"].to_dict()
 labels = []
 coords = {
     "H": (399, 148, 290, 120),

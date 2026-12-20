@@ -13,8 +13,8 @@ int main(int argc,char**argv){
  if(!png_image_finish_read(&im,nullptr,data.data(),0,nullptr))return 3;
  int w=im.width,h=im.height;
  vector<unsigned char> mask(w*h);
- // Only PyMOL varred satisfies this channel ratio in the fixed palette.
- for(int i=0;i<w*h;++i){auto c=&data[i*4];mask[i]=c[3]>=128 && c[0]>2.25*max(c[1],c[2]);}
+ // Separate the indigo sticks from subunit colours before adding the white halo.
+ for(int i=0;i<w*h;++i){auto c=&data[i*4];mask[i]=c[3]>=128 && c[2]>1.65*max(c[0],c[1]);}
  double radius=stod(argv[3]);int k=ceil(radius+1);
  vector<double> dist(w*h,1e9);
  for(int y=k;y<h-k;y++)for(int x=k;x<w-k;x++){

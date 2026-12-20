@@ -3,7 +3,8 @@ showMono=function(name,x,y,ww,hh){
  a=dim(img)[1]/dim(img)[2];sz=min(ww,hh/a)
  rasterImage(img,x-sz/2,y-sz*a/2,x+sz/2,y+sz*a/2)
 }
-subcols=c(E='#C79A4A',D='#8975B1',C='#287FA7',B='#B0B998',A='#398675',F='#CA7761',G='#394B73',H='#9D698F')
+palette_data=read.delim("subunits.tsv",stringsAsFactors=FALSE)
+subcols=setNames(paste0("#",palette_data$hex),palette_data$protein)
 # Use the codon-audited counts on the original window coordinates.
 aud=ab$rdA("windows.tsv")
 stopifnot(identical(w$ct,aud$ct),identical(w$start,aud$start),identical(w$len,aud$len),all(aud$nonsyn<=aud$comparable),sum(aud$comparable)==328837,sum(aud$nonsyn)==12724)
@@ -30,10 +31,10 @@ image8=function(view,cx,cy,ww,radius){
    r=leaders[j,];x1=atX(r$sx);y1=atY(r$sy);x2=atX(r$lx);y2=atY(r$ly)
    edge=1/max(abs(x1-x2)/21,abs(y1-y2)/9)
    x3=x2+(x1-x2)*edge;y3=y2+(y1-y2)*edge
-   cc=rgb(t(col2rgb(r$col))*.76,maxColorValue=255)
+   cc=ink
    L(x1,y1,x3,y3,'white',1.45)
    L(x1,y1,x3,y3,cc,.60)
-   glyph(x2,y2,r$sub,cc,.5,.84,2)
+   glyph(x2,y2,r$sub,ink,.5,.84,2)
  }
  invisible(NULL)
 }
@@ -144,7 +145,7 @@ ring=function(){
  glyph(972,584,'<50% aligned',ink,0,.84)
  rect(947,556,961,568,border='#B3B7B6',lwd=.55,col=none)
  glyph(972,562,'No comparable bases',ink,0,.84)
- boxx(947,535,14,8,'#D80E2D')
+ boxx(947,535,14,8,'#170E40')
  glyph(972,539,'Variable residue',ink,0,.84)
  boxx(947,513,14,8,'#B7BCBB')
  glyph(972,517,'Residue not compared',ink,0,.84)
@@ -153,16 +154,15 @@ panelD=function(){
  tag(14,1131,'D')
  ring()
  x=177; xr=1030
- caption(x,1126,'Mtr complex','#2A5D80','37 / 1,421')
+ caption(x,1126,'Mtr complex',ink,'37 / 1,421')
  glyph(x,1101,'Methanogenesis | methyl transfer',muted,.5,.87)
- caption(xr,1126,'TyrRS (bin_32)','#387765','21 / 331')
+ caption(xr,1126,'TyrRS',ink,'21 / 331')
  glyph(xr,1101,'Translation | tRNA charging',muted,.5,.88)
  showMono('TyrRS',xr,980,220,213)
  showMono('MCM',xr,753,223,196)
- caption(xr,635,'MCM (bin_32)','#795C8B','4 / 664')
+ caption(xr,635,'MCM',ink,'4 / 664')
  glyph(xr,612,'DNA replication | helicase',muted,.5,.88)
  invisible(image8('Mtr8',x,872,333,3.55))
 
 
- glyph(x,637,'bin_32 consensus model',muted,.5,.86,1)
 }

@@ -60,7 +60,7 @@ for(ext in c('pdf','svg')){
  par(usr=c(0,1200,1478-699*1612/685,1478))
  tag(885,1450,'C');ab$panelA(dy=1023);rootStem();ab$panelB(dy=1023);ab$panelC();L(22,1025,1176,1025,border)
  par(usr=c(0,1200,1612-699*1612/685,1612))
- panelD();L(22,504,1176,504,border);par(usr=c(0,1200,0,699*1612/685));subcols['H']='#B83F60';subcols['G']='#909BA1';panelE()
+ panelD();L(22,504,1176,504,border);par(usr=c(0,1200,0,699*1612/685));panelE()
  dev.off()
 }
 

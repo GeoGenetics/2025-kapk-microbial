@@ -3,6 +3,7 @@
 set -euo pipefail
 code=$(cd "$(dirname "$0")" && pwd)
 inputs=$(realpath "$1")
+cmp "$code/figure-inputs.sha256" "$inputs/SHA256SUMS"
 (cd "$inputs" && sha256sum --quiet -c SHA256SUMS)
 mkdir "$2"
 work=$(realpath "$2")
