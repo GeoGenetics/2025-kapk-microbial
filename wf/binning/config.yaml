@@ -13,11 +13,13 @@ amber:
   binary: "/path/to/amber_gpu"
   hmm: "/path/to/checkm_markers_only.hmm"
   encoder_seed: 42
+  random_seed: 1006
+  encoder_restarts: 3
   resolution: 5.0
   bandwidth: 0.2
   partgraph_ratio: 50
   n_leiden_restarts: 25
-  n_reps: 3  # number of independent runs for resolve consensus
+  n_reps: 3  # number of repeat runs for resolve consensus
 
 # Resolve parameters
 resolve:
