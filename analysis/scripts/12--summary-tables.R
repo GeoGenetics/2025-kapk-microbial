@@ -18,6 +18,8 @@ tax_info <- fread("./data/taxonomy/hires-organelles-viruses-arctic.tax.tsv",
     as_tibble() |>
     mutate(
         domain  = str_extract(tax_string, "d__[^;]+"),
+        lineage = str_extract(tax_string, "l__[^;]+"),
+        kingdom = str_extract(tax_string, "k__[^;]+"),
         phylum  = str_extract(tax_string, "p__[^;]+"),
         class   = str_extract(tax_string, "c__[^;]+"),
         order   = str_extract(tax_string, "o__[^;]+"),
@@ -82,6 +84,17 @@ sup_table_1_s1 <- sup_table_1_s1 |>
         TRUE ~ used_in_analysis
     ))
 
+mapping_columns <- c(
+    "reference", "n_reads", "n_alns", "read_length_mean", "read_length_std",
+    "gc_content", "read_aligned_length", "read_aln_score", "mapping_quality",
+    "edit_distances", "read_ani_mean", "read_ani_std", "bases_covered",
+    "max_covered_bases", "mean_covered_bases", "coverage_mean",
+    "coverage_mean_trunc", "coverage_mean_trunc_len", "coverage_covered_mean",
+    "reference_length", "breadth", "exp_breadth", "breadth_exp_ratio",
+    "norm_entropy", "norm_gini", "cov_evenness", "tax_abund_read",
+    "tax_abund_aln", "tax_abund_tad", "n_reads_tad"
+)
+
 # Control taxonomy (S2)
 tax_data <- read_tsv("./data/taxonomy/tp-mapping-filtered.summary.tsv.gz") |>
     filter(breadth >= 0.01) |>
@@ -127,8 +140,16 @@ sup_table_1_s5 <- read_tsv("./manuscript/tables/kapk_reextractions-cdata.tsv")
 sup_table_1_s6 <- read_tsv("./manuscript/tables/kapk_reextractions-taxonomy.tsv")
 
 # Biomarkers (S7)
-sup_table_1_s7 <- read_tsv("./data/biomarkers/kapk-20230925-biomarkers-cleaned.tsv")
+sup_table_1_s7 <- read_tsv("./data/biomarkers/kapk-20230925-biomarkers-cleaned.tsv") |>
+    select(short_label, biomarker, abundance, env)
 
+taxon_columns <- c(
+    "abundance", "damage", "significance", "domain", "lineage", "kingdom",
+    "phylum", "class", "order", "family", "genus", "species"
+)
+sup_table_1_s2 <- sup_table_1_s2 |> select(label_orig, all_of(mapping_columns), all_of(taxon_columns))
+sup_table_1_s4 <- sup_table_1_s4 |> select(short_label, label_orig, all_of(mapping_columns), all_of(taxon_columns))
+sup_table_1_s6 <- sup_table_1_s6 |> select(short_label, all_of(mapping_columns), all_of(taxon_columns))
 sup_table_1 <- createWorkbook()
 addWorksheet(sup_table_1, "S1 - Sample information")
 addWorksheet(sup_table_1, "S2 - Control samples")
@@ -146,20 +167,26 @@ writeData(sup_table_1, "S5 - Re-extraction metadata", sup_table_1_s5 |> clean_na
 writeData(sup_table_1, "S6 - Re-extraction taxonomy", sup_table_1_s6 |> clean_names(case = "sentence"))
 writeData(sup_table_1, "S7 - Lipid biomarkers",       sup_table_1_s7 |> clean_names(case = "sentence"))
 
-saveWorkbook(sup_table_1, file = "../supp-tab-v2/sup_table_1.xlsx", overwrite = TRUE)
+dir.create("results/tables", recursive = TRUE, showWarnings = FALSE)
+saveWorkbook(sup_table_1, file = "results/tables/sup_table_1.xlsx", overwrite = TRUE)
 
 # ── Supplementary Table 2 ─────────────────────────────────────────────────────
 # S8: Source samples
 # S9: Source contributions
 
-source_cdata <- read_tsv("./data/sourcetracker/cdata/kapk-biomes__combined.tsv")
+source_cdata <- read_tsv("./data/sourcetracker/cdata/kapk-biomes-download.txt")
 
 st_labels <- read_tsv("./results/sourcetracker/st-biome-gm.map") |>
     clean_names() |>
     filter(source_sink == "source") |>
     pull(number_sample_id)
 
-sup_table_2_s1 <- source_cdata |> filter(run_accession %in% st_labels)
+sup_table_2_s1 <- source_cdata |>
+    filter(run_accession %in% st_labels) |>
+    mutate(across(where(is.character), ~ if_else(
+        run_accession == "ERR2281798",
+        str_replace(.x, fixed("0.2\uFFFDm filters"), "0.2µm filters"), .x
+    )))
 
 st_results <- read_tsv("./results/sourcetracker/mixing_proportions.txt") |>
     rename(figure_names = "#SampleID")
@@ -181,19 +208,24 @@ addWorksheet(sup_table_2, "S9 - Source contributions")
 writeData(sup_table_2, "S8 - Source samples",      sup_table_2_s1 |> clean_names(case = "sentence"))
 writeData(sup_table_2, "S9 - Source contributions", sup_table_2_s3 |> clean_names(case = "sentence"))
 
-saveWorkbook(sup_table_2, file = "../supp-tab-v2/sup_table_2.xlsx", overwrite = TRUE)
+saveWorkbook(sup_table_2, file = "results/tables/sup_table_2.xlsx", overwrite = TRUE)
 
 # ── Supplementary Table 3 ─────────────────────────────────────────────────────
 # S10: GEM + tg2g MAG mapping
 # S11: Woodcroft mapping
 
+# S10 and S11 list mappings at the published D-max cutoff. The read and
+# sample filters used in script 06 define a separate analytical subset.
+table_damage <- 0.11
 mg_mapping <- read_tsv("./data/mag-distribution/GEM-20220926__tg2g-20220926-tp-mapping-filtered.summary.tsv.gz") |>
     filter(breadth >= 0.01) |>
     inner_join(
         read_csv("./data/mag-distribution/GEM-20220926__tg2g-20220926-tp-mdmg.weight-1.csv.gz") |>
             filter(label %in% kapk_cdata$label) |>
             rename(reference = tax_id) |>
-            filter(significance > dmg_thresholds$signf, damage >= dmg_thresholds$damage)
+            filter(significance > dmg_thresholds$signf, damage > table_damage) |>
+            select(label, reference, damage, significance),
+        by = c("label", "reference")
     )
 
 mg_mapping <- kapk_cdata |>
@@ -206,7 +238,8 @@ sup_table_3_s1 <- kapk_cdata_agg |>
     select(short_label, label) |>
     distinct() |>
     inner_join(mg_mapping, by = c("label" = "label_orig")) |>
-    rename(label_orig = label)
+    rename(label_orig = label) |>
+    select(short_label, label_orig, all_of(mapping_columns), damage, significance)
 
 woodcroft_mapping <- read_tsv("./data/mag-distribution/woodcroft2018-tp-mapping-filtered.summary.tsv.gz") |>
     filter(breadth >= 0.01) |>
@@ -214,7 +247,9 @@ woodcroft_mapping <- read_tsv("./data/mag-distribution/woodcroft2018-tp-mapping-
         read_csv("./data/mag-distribution/woodcroft2018-tp-mdmg.weight-1.csv.gz") |>
             filter(label %in% kapk_cdata$label) |>
             rename(reference = tax_id) |>
-            filter(significance > dmg_thresholds$signf, damage >= dmg_thresholds$damage)
+            filter(significance > dmg_thresholds$signf, damage > table_damage) |>
+            select(label, reference, damage, significance),
+        by = c("label", "reference")
     )
 
 woodcroft_mapping <- kapk_cdata |>
@@ -237,21 +272,7 @@ writeData(sup_table_3, "S10 - GEM mapping",      sup_table_3_s1 |> clean_names(c
 writeData(sup_table_3, "S11 - Woodcroft mapping", sup_table_3_s2 |>
               select(names(sup_table_3_s1)) |> clean_names(case = "sentence"))
 
-saveWorkbook(sup_table_3, file = "../supp-tab-v2/sup_table_3.xlsx", overwrite = TRUE)
-
-# ── Supplementary Table 7 (Briggs) ────────────────────────────────────────────
-
-sup_table_7_s1 <- read_tsv("./manuscript/tables/briggs_rl-percid.tsv.gz")
-sup_table_7_s2 <- read_tsv("./manuscript/tables/briggs_rl-ancient-isrecal1.tsv.gz")
-
-sup_table_7 <- createWorkbook()
-addWorksheet(sup_table_7, "S1 - Briggs RL Percid")
-addWorksheet(sup_table_7, "S2 - Briggs RL Ancient Isrecal1")
-
-writeData(sup_table_7, "S1 - Briggs RL Percid",          sup_table_7_s1)
-writeData(sup_table_7, "S2 - Briggs RL Ancient Isrecal1", sup_table_7_s2)
-
-saveWorkbook(sup_table_7, file = "../supp-tab-v2/sup_table_7.xlsx", overwrite = TRUE)
+saveWorkbook(sup_table_3, file = "results/tables/sup_table_3.xlsx", overwrite = TRUE)
 
 # ── Supplementary Table 8 (Simulations) ──────────────────────────────────────
 
@@ -277,17 +298,19 @@ sup_table_8_s3 <- read_tsv("./manuscript/tables/simulations-detection-stats-comp
 sup_table_8_s4 <- read_tsv("./manuscript/tables/simulations-abundance-mdae.tsv")
 sup_table_8_s5 <- read_tsv("./manuscript/tables/simulations-damage-mdae.tsv")
 
+sup_table_8_s4 <- sup_table_8_s4 |> mutate(metric = "MAE", .after = breadth_filter)
+sup_table_8_s5 <- sup_table_8_s5 |> mutate(metric = "MAE", .after = breadth_filter)
 sup_table_8 <- createWorkbook()
-addWorksheet(sup_table_8, "S18 - Bowtie2 benchmarks")
-addWorksheet(sup_table_8, "S19 - Saturation")
-addWorksheet(sup_table_8, "S20 - Simulations composition")
-addWorksheet(sup_table_8, "S21 - Simulations abundance")
-addWorksheet(sup_table_8, "S22 - Simulations damage")
+addWorksheet(sup_table_8, "S20 - Bowtie2 benchmarks")
+addWorksheet(sup_table_8, "S21 - Saturation")
+addWorksheet(sup_table_8, "S22 - Simulations composition")
+addWorksheet(sup_table_8, "S23 - Simulations abundance")
+addWorksheet(sup_table_8, "S24 - Simulations damage")
 
-writeData(sup_table_8, "S18 - Bowtie2 benchmarks",     sup_table_8_s1 |> clean_names(case = "sentence"))
-writeData(sup_table_8, "S19 - Saturation",              sup_table_8_s2 |> clean_names(case = "sentence"))
-writeData(sup_table_8, "S20 - Simulations composition", sup_table_8_s3 |> clean_names(case = "sentence"))
-writeData(sup_table_8, "S21 - Simulations abundance",   sup_table_8_s4 |> clean_names(case = "sentence"))
-writeData(sup_table_8, "S22 - Simulations damage",      sup_table_8_s5 |> clean_names(case = "sentence"))
+writeData(sup_table_8, "S20 - Bowtie2 benchmarks",     sup_table_8_s1 |> clean_names(case = "sentence"))
+writeData(sup_table_8, "S21 - Saturation",              sup_table_8_s2 |> clean_names(case = "sentence"))
+writeData(sup_table_8, "S22 - Simulations composition", sup_table_8_s3 |> clean_names(case = "sentence"))
+writeData(sup_table_8, "S23 - Simulations abundance",   sup_table_8_s4 |> clean_names(case = "sentence"))
+writeData(sup_table_8, "S24 - Simulations damage",      sup_table_8_s5 |> clean_names(case = "sentence"))
 
-saveWorkbook(sup_table_8, file = "../supp-tab-v2/sup_table_8.xlsx", overwrite = TRUE)
+saveWorkbook(sup_table_8, file = "results/tables/sup_table_8.xlsx", overwrite = TRUE)

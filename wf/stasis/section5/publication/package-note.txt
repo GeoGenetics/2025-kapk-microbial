@@ -1,0 +1,8 @@
+Kap København | Supplementary tables and figures
+December 2026 revision
+
+Tables contains eight full-precision workbooks covering S1–S24. S8 cell M523 restores the missing µ in the filter size for ERR2281798 (0.2 µm, PMC10463829). S19 has an added note. Its community bin identifiers are independent of Fig. 7. Tables/Pages contains the complete searchable PDFs and one lossless PNG archive per table. Worksheet row numbers follow Excel. Decimal values in these display copies use up to eight significant digits.
+
+Tables/Inline contains Tables 6.1–6.4 in the supplement, including both parts of Table 6.1. Extended-Data contains the original artwork for 1–9 and the revised complete conditional chronogram and Mtr gene-order plot for 10–11. Supplementary-Figures contains the Toolik analysis (Fig. 6.1). Supplementary-Data contains the complete protein atlas including the compressed 484,288-position table, the 220-position matrix and additional contig damage measurements. The functional analysis comprises 80 categories evaluated under four models.
+
+The date assigned to bin_32 in the primary clock model is a calibration assumption. The estimates for bin_93 depend on the clock model. The two bins do not provide independent age determinations.

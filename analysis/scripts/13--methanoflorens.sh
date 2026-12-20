@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Run from analysis/. Use a separate output directory for each invocation.
+set -euo pipefail
+export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1
+code=$(cd "$(dirname "$0")/../../wf/stasis/section5" && pwd)
+pub="$code/publication"
+mode=${1:?Use unpack, verify, estimates, figure, supplement, context or all}
+inputs=$(realpath "${2:?Input directory required}")
+dest=${3:-}
+case "$mode" in
+    verify|estimates|figure|supplement|context|all|unpack) ;;
+    *) echo "Unknown step: $mode" >&2; exit 2 ;;
+esac
+test -z "${PYTHONOPTIMIZE:-}" || { echo "Python assertions are required." >&2; exit 1; }
+if [[ "$mode" != verify ]]; then
+    mkdir "${dest:?Supply a new output directory}"
+    dest=$(realpath "$dest")
+fi
+if [[ "$mode" == unpack ]]; then
+    (cd "$inputs"; sha256sum --quiet -c "$pub/archives.sha256")
+    while read -r _ file; do
+        tar --no-same-owner -xzf "$inputs/$file" -C "$dest"
+    done < "$pub/archives.sha256"
+    inputs="$dest"
+fi
+if [[ "$mode" == verify || "$mode" == unpack || "$mode" == all ]]; then
+    (cd "$inputs"; sha256sum --quiet -c "$pub/replay-inputs.sha256")
+    for pair in frozen:figure-inputs.sha256 input:broad/inputs.sha256 supplement-inputs:supplement-inputs.sha256; do
+        (cd "$inputs/${pair%:*}"; cmp SHA256SUMS "$pub/${pair#*:}"; sha256sum --quiet -c SHA256SUMS)
+    done
+    python3 "$pub/check_inputs.py" "$inputs"
+    if [[ "$mode" != all ]]; then exit 0; fi
+fi
+export TMPDIR="$dest/tmp" MPLCONFIGDIR="$dest/mpl" MAFFT_TMPDIR="$dest/tmp"
+mkdir "$TMPDIR" "$MPLCONFIGDIR"
+replay="$inputs/replay"
+if [[ "$mode" == estimates || "$mode" == all ]]; then
+    (cd "$inputs"; sha256sum --quiet -c "$pub/replay-inputs.sha256")
+    python3 "$code/dating/replay.py" "$replay" "$dest/Clock.tsv"
+    cmp "$inputs/expected/Clock.tsv" "$dest/Clock.tsv"
+    python3 "$code/dating/topology.py" "$replay"
+    python3 "$code/esmc/replay.py" "$replay/eco" "$dest/contrasts.tsv"
+    python3 "$code/esmc/length.py" "$replay/eco" "$dest/length-check.tsv"
+    python3 "$code/hyphy/compare.py" "$replay/HyPhy" "$replay/eco/contrasts.tsv" "$dest/HyPhy-ESMC.tsv"
+fi
+if [[ "$mode" == figure || "$mode" == all ]]; then
+    bash "$pub/reconstruct.sh" "$inputs/frozen" "$dest/figure"
+    fig="$dest/figure/proof"
+    python3 "$pub/structure/verify_display.py" "$fig" "$dest/figure/structure/predictions" "$replay/source.fa"
+    python3 "$pub/palette/check_render.py" "$dest/figure" "$dest/Rendered-sites.tsv"
+    for table in Tree-identity Tree-order Figure-sites Highlighted-residues; do
+        cmp "$inputs/expected/$table.tsv" "$fig/$table.tsv"
+    done
+fi
+if [[ "$mode" == supplement || "$mode" == all ]]; then
+    bash "$pub/supplement.sh" "$inputs/supplement-inputs" "$dest/supplement" "$dest/render"
+fi
+if [[ "$mode" == context ]]; then
+    bash "$pub/broad/bin32.sh" "$inputs/input" "$dest/markers" "${JOBS:-6}"
+    python3 "$pub/broad/package_bin32.py" "$dest/markers" "$dest/phylogeny"
+fi

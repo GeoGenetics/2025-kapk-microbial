@@ -5,7 +5,6 @@ suppressPackageStartupMessages({
     library(janitor)
 })
 
-setwd("/maps/projects/fernandezguerra/apps/repos/2025-kapk-microbial/analysis")
 
 # Sample metadata
 kapk_cdata     <- read_tsv("./data/cdata/KapK-cdata-manuscript-20221211.tsv",
@@ -164,7 +163,8 @@ writeData(wb5, "S14 - KEGG complete",  sup_table_5_s2 |> clean_names(case = "sen
 writeData(wb5, "S15 - CAZy all",       sup_table_5_s3 |> clean_names(case = "sentence"))
 writeData(wb5, "S16 - CAZy authenticated", sup_table_5_s4 |> clean_names(case = "sentence"))
 
-saveWorkbook(wb5, "../supp-tab-v2/sup_table_5.xlsx", overwrite = TRUE)
+dir.create("results/tables", recursive = TRUE, showWarnings = FALSE)
+saveWorkbook(wb5, "results/tables/sup_table_5.xlsx", overwrite = TRUE)
 cat("Saved sup_table_5.xlsx\n")
 cat("  S13 KEGG detected:", nrow(sup_table_5_s1), "rows,", ncol(sup_table_5_s1), "cols\n")
 cat("  S14 KEGG complete:", nrow(sup_table_5_s2), "rows\n")
@@ -283,7 +283,7 @@ addWorksheet(wb6, "S18 - IMGVR annotation")
 writeData(wb6, "S17 - Viral references", sup_table_6_s1 |> clean_names(case = "sentence"))
 writeData(wb6, "S18 - IMGVR annotation", sup_table_6_s2 |> clean_names(case = "sentence"))
 
-saveWorkbook(wb6, "../supp-tab-v2/sup_table_6.xlsx", overwrite = TRUE)
+saveWorkbook(wb6, "results/tables/sup_table_6.xlsx", overwrite = TRUE)
 cat("Saved sup_table_6.xlsx\n")
 cat("  S17 Viral references:", nrow(sup_table_6_s1), "rows\n")
 cat("  S18 IMGVR annotation:", nrow(sup_table_6_s2), "rows\n")

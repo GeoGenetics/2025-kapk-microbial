@@ -1,10 +1,10 @@
 # Section 5 genome inputs
 
-For the revised 22-tip tree and 291,931-site alignment, use the [BEAST2 clock and topology checks](dating/README.md). The [ESM-C comparison](esmc/README.md) evaluates modern protein sequences separately.
+For Fig. 7 and the supplementary material, use the [publication scripts](publication/README.md). For the primary 22-tip analysis, see [clock replay and topology checks](dating/README.md). The [pangenome](pangenome/README.md) uses 21 genomes. The [ESM-C comparison](esmc/README.md) concerns modern protein sequences.
 
-For the December Fig. 7D gene-cluster track and Extended Data Fig. 11, use the [21-genome pangenome workflow](pangenome/README.md). It starts from the native polished genomes and runs independently of the older clock alignment below.
+## Upstream assembly and polishing
 
-This Nextflow DSL2 workflow targets the two sediment reconstructions in the 293,676-column clock alignment. O denotes the 381-contig 119_50 bin_32. U denotes the 489-contig partial bin_93 from the pooled S13, S16 and S17 long-extraction unmerged libraries.
+O denotes the 381-contig 119_50 bin_32. U denotes the 489-contig partial bin_93 from the pooled S13, S16 and S17 long-extraction unmerged libraries.
 
 Use a new work directory on shared storage. All examples assume an absolute path in WF and a staged input directory in INPUTS. Never run in the directory containing the source BAMs.
 
@@ -47,13 +47,6 @@ The original and pooled runs use the archived minimum MAPQ settings of 30 and 0 
 The reference FASTAs were extracted from both archived whole assemblies and matched exactly. The assigned BAMs were replayed through bin/polish.sh and recover.cpp and both callable FASTAs matched byte for byte. The verify start ran on those four real FASTAs. The three execution routes also passed Nextflow graph tests with placeholder tasks, including ten mapping tasks for the raw route. A graph test does not execute the aligner or GPU binner. Use a disposable output directory for stub runs. A complete raw replay has not been demonstrated.
 
 For direct terminal measurements, build profile.cpp with a C++17 compiler and pipe samtools view on one assigned BAM into the executable with the unpolished target FASTA and library ID as arguments. The script in the review bundle shows the position summaries. The separate ../revision workflow handles archived clock alignment and chain checks. Neither workflow infers a molecular age from damage.
-
-## Paper selection
-
-From the extracted Section-5-selection folder, use the following commands. The validation reads the two polished FASTAs, counts differences in the alignment and checks the relationship between the 64 external seeds and 32 XML starting configurations. It compares all age estimates and intervals with the independent R export. The figure script recomputes the matched pairs and plots all six panels from tables in the selection.
-
-    Rscript validate.R
-    Rscript plot-section5.R
 
 The chaos profile uses HyperQueue for CPU tasks and Slurm for BIN. Use it with a configured shared work directory and available workers. For a graph-only test, use a local test config with a local BIN executor, -stub-run and a new dedicated --outdir. The stubs create empty files and must never be treated as results.
 

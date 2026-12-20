@@ -1,6 +1,6 @@
 # Gene clusters and gene order in Methanoflorens
 
-This workflow reproduces the inner ring of Fig. 7D and the gene adjacencies of Extended Data Fig. 11 for the December revision. It uses the two native polished Kap København assemblies (bin_32 and bin_93) and 19 modern ingroup genomes. The outgroup used for molecular dating and the expanded assembly of bin_93 are excluded. All genome identifiers and input checksums are in [catalog.tsv](catalog.tsv).
+This workflow reproduces the gene-cluster track of Fig. 7D and the gene adjacencies of Extended Data Fig. 11 for the December revision. It uses the two native polished Kap København assemblies (bin_32 and bin_93) and 19 modern ingroup genomes. The outgroup used for molecular dating and the expanded assembly of bin_93 are excluded. All genome identifiers and input checksums are in [catalog.tsv](catalog.tsv).
 
 ## Reproduce the analysis
 

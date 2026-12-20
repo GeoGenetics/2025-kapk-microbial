@@ -1,6 +1,6 @@
 # HyPhy and ESM-C comparisons
 
-Use the HyPhy directory from HyPhy-results.zip and the corrected Atlas layer-60 eco/contrasts.tsv from the ESM-C analysis. The latter includes the catalogue labels and residue structure annotations. Use Python 3.12 with Biopython, SciPy, NumPy and pandas.
+For the comparison use the HyPhy directory in the extracted replay folder and the corrected Atlas layer-60 eco/contrasts.tsv from the ESM-C analysis. The latter includes the catalogue labels and residue structure annotations. Use Python 3.12 with Biopython, SciPy, NumPy and pandas.
 
 ```bash
 python3 hyphy/compare.py "$INPUTS/HyPhy" "$INPUTS/eco/contrasts.tsv" HyPhy-ESMC.tsv
@@ -10,7 +10,7 @@ The check recalculates Benjamini–Hochberg adjustments from the 9 BUSTED and 1,
 
 Seven of eight consistent contrasts have both states in the HyPhy alignments. MtrH residue 67 was excluded. Its empty FEL fields represent missing data. At TyrRS position 210 the site maps to codon 146 in the filtered alignment, the boundary codon omitted from the exploratory partitioned analysis.
 
-To regenerate the standalone HyPhy tables in a scratch directory with symlinks to the archived aln, results and direct directories, run summarise.py from that directory. The supplied archive contains the aligned codons and trees together with replay.py for fitting FEL, BUSTED and GARD using HyPhy 2.5.104.
+The full original fits and search logs are separate from the comparison archive. To regenerate the standalone HyPhy tables in a scratch directory with symlinks to the archived aln, results and direct directories, run summarise.py from that directory. The supplied archive contains the aligned codons and trees together with replay.py for fitting FEL, BUSTED and GARD using HyPhy 2.5.104.
 
 The 9 BUSTED tests cover selected genes with amino acid variation, out of 11 examined. MtrE and MtrG have no amino acid variation in the retained alignment. The correction applies within the selected panel only. Absence of rejection cannot establish evolutionary stasis or rule out selection. All tests use all branches, so they cannot localize change to a particular age or lineage.
 

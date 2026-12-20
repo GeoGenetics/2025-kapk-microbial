@@ -68,9 +68,9 @@ rule amber_bin:
         f"{OUTDIR}/logs/amber_rep{{rep}}.log"
     shell:
         """
-        source /maps/projects/fernandezguerra/apps/opt/conda/etc/profile.d/conda.sh
+        source "$(conda info --base)/etc/profile.d/conda.sh"
         conda activate {params.env}
-        export LD_LIBRARY_PATH={params.env}/lib:$LD_LIBRARY_PATH
+        export LD_LIBRARY_PATH={params.env}/lib:${{LD_LIBRARY_PATH:-}}
 
         {params.amber} bin2 \
             --contigs {input.contigs} \
@@ -107,9 +107,9 @@ rule checkm2_rep:
         f"{OUTDIR}/logs/checkm2_rep{{rep}}.log"
     shell:
         """
-        source /maps/projects/fernandezguerra/apps/opt/conda/etc/profile.d/conda.sh
+        source "$(conda info --base)/etc/profile.d/conda.sh"
         conda activate {params.env}
-        export LD_LIBRARY_PATH={params.env}/lib:$LD_LIBRARY_PATH
+        export LD_LIBRARY_PATH={params.env}/lib:${{LD_LIBRARY_PATH:-}}
 
         checkm2 predict \
             --input {input.bins} \
@@ -145,9 +145,9 @@ rule amber_resolve:
         f"{OUTDIR}/logs/resolve.log"
     shell:
         """
-        source /maps/projects/fernandezguerra/apps/opt/conda/etc/profile.d/conda.sh
+        source "$(conda info --base)/etc/profile.d/conda.sh"
         conda activate {params.env}
-        export LD_LIBRARY_PATH={params.env}/lib:$LD_LIBRARY_PATH
+        export LD_LIBRARY_PATH={params.env}/lib:${{LD_LIBRARY_PATH:-}}
         export OMP_NUM_THREADS={threads}
 
         {params.amber} resolve \
@@ -183,9 +183,9 @@ rule checkm2_final:
         f"{OUTDIR}/logs/checkm2_final.log"
     shell:
         """
-        source /maps/projects/fernandezguerra/apps/opt/conda/etc/profile.d/conda.sh
+        source "$(conda info --base)/etc/profile.d/conda.sh"
         conda activate {params.env}
-        export LD_LIBRARY_PATH={params.env}/lib:$LD_LIBRARY_PATH
+        export LD_LIBRARY_PATH={params.env}/lib:${{LD_LIBRARY_PATH:-}}
 
         checkm2 predict \
             --input {input.bins} \
@@ -244,9 +244,9 @@ rule gunc:
         f"{OUTDIR}/logs/gunc.log"
     shell:
         """
-        source /maps/projects/fernandezguerra/apps/opt/conda/etc/profile.d/conda.sh
+        source "$(conda info --base)/etc/profile.d/conda.sh"
         conda activate {params.env}
-        export LD_LIBRARY_PATH={params.env}/lib:$LD_LIBRARY_PATH
+        export LD_LIBRARY_PATH={params.env}/lib:${{LD_LIBRARY_PATH:-}}
 
         mkdir -p {params.outdir}
         gunc run \
@@ -277,9 +277,9 @@ rule gtdbtk:
         f"{OUTDIR}/logs/gtdbtk.log"
     shell:
         """
-        source /maps/projects/fernandezguerra/apps/opt/conda/etc/profile.d/conda.sh
+        source "$(conda info --base)/etc/profile.d/conda.sh"
         conda activate {params.env}
-        export LD_LIBRARY_PATH={params.env}/lib:$LD_LIBRARY_PATH
+        export LD_LIBRARY_PATH={params.env}/lib:${{LD_LIBRARY_PATH:-}}
         export GTDBTK_DATA_PATH={params.db}
 
         mkdir -p {params.outdir}

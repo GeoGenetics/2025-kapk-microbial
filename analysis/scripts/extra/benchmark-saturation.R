@@ -2,13 +2,11 @@ library(tidyverse)
 library(purrr)
 library(data.table)
 library(pbmcapply)
-library(unixtools)
 library(showtext)
 showtext_auto()
 
-set.tempdir("/maps/projects/fernandezguerra/scratch/sandbox/tmp")
-data_filt_folder <- "/maps/projects/lundbeck/people/kbd606/projects/kapk/results/taxonomic-profiling-filtering-benchmark-20221202/standard"
-data_dmg_folder <- "/maps/projects/lundbeck/people/kbd606/projects/kapk/results/taxonomic-profiling-dmg-benchmark-20221202/standard/"
+data_filt_folder <- "./results/taxonomic-profiling-filtering-benchmark-20221202/standard"
+data_dmg_folder <- "./results/taxonomic-profiling-dmg-benchmark-20221202/standard/"
 # Read in the data
 k <- c(50, 100, 250, 500, 750, 1000)
 ani <- c(90, 91, 92, 93, 94, 95, 96)

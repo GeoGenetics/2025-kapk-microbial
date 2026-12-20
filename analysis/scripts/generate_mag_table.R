@@ -15,7 +15,7 @@ suppressPackageStartupMessages({
     library(janitor)
 })
 
-PAPER_RUN <- "/projects/caeg/people/kbd606/scratch/kapk-assm/amber/paper_run"
+PAPER_RUN <- Sys.getenv("KAPK_COMMUNITY", "revision/community")
 
 # ── 1. CheckM2 ────────────────────────────────────────────────────────────────
 
@@ -134,7 +134,6 @@ mag_table |>
 # ── 7. Save outputs ───────────────────────────────────────────────────────────
 
 out_dir <- file.path(
-    "/maps/projects/fernandezguerra/apps/repos/2025-kapk-microbial/analysis",
     "results", "mag_quality"
 )
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
@@ -145,19 +144,20 @@ cat("\nSaved TSV:", tsv_path, "\n")
 
 # Supplementary Excel
 wb <- createWorkbook()
-addWorksheet(wb, "MAG quality")
+addWorksheet(wb, "S19 - MAG quality")
 
 # Header style
 hs <- createStyle(textDecoration = "bold", fgFill = "#D9E1F2",
                   border = "Bottom", wrapText = FALSE)
 
-writeData(wb, "MAG quality", mag_table |> clean_names(case = "sentence"),
+writeData(wb, "S19 - MAG quality", mag_table |> clean_names(case = "sentence"),
           headerStyle = hs)
 
-setColWidths(wb, "MAG quality", cols = 1:ncol(mag_table), widths = "auto")
+setColWidths(wb, "S19 - MAG quality", cols = 1:ncol(mag_table), widths = "auto")
 
-saveWorkbook(wb, "../supp-tab-v2/sup_table_9.xlsx", overwrite = TRUE)
-cat("Saved sup_table_9.xlsx\n")
+dir.create("results/tables", recursive = TRUE, showWarnings = FALSE)
+saveWorkbook(wb, "results/tables/sup_table_7.xlsx", overwrite = TRUE)
+cat("Saved sup_table_7.xlsx\n")
 cat("  HQ:", sum(mag_table$quality == "HQ"),
     "| MQ:", sum(mag_table$quality == "MQ"),
     "| LQ:", sum(mag_table$quality == "LQ"), "\n")

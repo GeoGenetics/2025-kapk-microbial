@@ -6,7 +6,6 @@ suppressPackageStartupMessages({
   library(ggh4x)
 })
 
-setwd("/maps/projects/fernandezguerra/apps/repos/2025-kapk-microbial/analysis")
 source("./libs/lib.R")
 showtext_auto()
 source("./scripts/07a--agp-functional.R")

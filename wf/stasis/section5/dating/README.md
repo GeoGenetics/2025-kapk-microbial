@@ -1,6 +1,6 @@
 # December clock analysis for Table 6.1
 
-Use the 22-tip alignment with 291,931 nucleotide positions. It includes bin_32 (original), native bin_93 (long_unmerged), 16 Alaskan MAGs, the curated Chersky sequence, two Tibetan Plateau genomes and outgroup GCA_963719035. The older 293,676-site panel belongs to an earlier analysis.
+Use the 22-tip alignment with 291,931 nucleotide positions. It includes bin_32 (original), native bin_93 (long_unmerged), 16 Alaskan MAGs, the curated Chersky sequence, two Tibetan Plateau genomes and outgroup GCA_963719035.
 
 The input directory contains Uboth.fa, Uboth.treefile and BEAST2-22tips-local.zip. The archive contains XML, traces and trees for 64 chains along with model manifests and diagnostics. The input files are maintained separately from Git. Use Python 3.12 with NumPy and Biopython.
 

@@ -4,43 +4,43 @@ Analysis code and workflows for Fernandez-Guerra et al. 2025 — ancient metagen
 
 ## Revision analyses
 
-For the 293,676-site comparison of 119_50 and pooled long-unmerged bin_93, use the [clock replay and diagnostics](wf/stasis/revision/README.md). The revision uses different inputs from the earlier codon models in `analysis/beast2/`.
+Use the [Methanoflorens workflow](wf/stasis/README.md) for Fig. 7, Extended Data Figs. 10–11 and the supplementary tables. The conditional clock analysis uses 22 genomes and 291,931 nucleotide positions.
 
 ## Repository structure
 
 ```
 .
 ├── analysis/
-│   ├── scripts/          # R scripts for figures and supplementary tables (01–15)
+│   ├── scripts/          # Community analyses and figure scripts (01–13)
 │   │   └── extra/        # Auxiliary scripts (simulations, benchmarks, sourcetracker curation)
 │   ├── libs/             # Shared R helper functions
-│   ├── beast2/           # BEAST2 XMLs and MCC trees (Methanoflorens stasis)
 │   └── .scripts/         # Packaging utilities (stage_erda.sh)
 └── wf/
     ├── analysis/
     │   ├── function/     # DART/AGP functional profiling pipeline (KEGG + CAZy)
     │   └── taxonomy/     # Taxonomic profiling + metaDMG authentication pipeline
     ├── binning/          # MAG binning quality assessment (CheckM2, GUNC, GTDB-Tk)
-    └── stasis/           # Methanoflorens evolutionary stasis pipeline (phylogenomics + BEAST2)
+    └── stasis/           # Methanoflorens genomics, conditional dating and figures
 ```
 
 ## Data
 
-Input data and pre-computed results are distributed via ERDA (not included in this repository).
+Use the [revision data manifest](analysis/.scripts/ERDA.md) with the matching code. The revised archives are staged separately pending release. The [previous release](https://files.metagenomics.eu/2025-kapk-microbial-v2/) retains the earlier analysis.
 
-Download and extract into the `analysis/` working directory:
+Start with a clean checkout. Set `ERDA` to the absolute path of the downloaded directory.
 
 ```bash
 cd analysis
-wget http://files.metagenomics.eu/2025-kapk-microbial-v2/data.tar.gz
-wget http://files.metagenomics.eu/2025-kapk-microbial-v2/results.tar.gz
-tar xzf data.tar.gz
-tar xzf results.tar.gz
+(cd "$ERDA" && sha256sum -c SHA256SUMS)
+tar -xzf "$ERDA/data.tar.gz"
+tar -xzf "$ERDA/results.tar.gz"
+sha256sum --quiet -c "$ERDA/community.sha256"
+bash scripts/13--methanoflorens.sh unpack "$ERDA" revision
 ```
 
 The taxonomic database used for profiling is available at: https://doi.org/n6ks
 
-## R analysis scripts
+## Analysis scripts
 
 Run from the `analysis/` directory in order:
 
@@ -57,15 +57,15 @@ Run from the `analysis/` directory in order:
 | `09--biomarkers.R` | Lipid biomarker analysis |
 | `10--briggs.R` | Briggs damage pattern analysis |
 | `11--reextractions.R` | Re-extraction comparison |
-| `12--summary-tables.R` | Supplementary tables generation |
-| `13--methanoflorens-stasis.R` | Methanoflorens evolutionary stasis figure |
+| `12--summary-tables.R` | Source tables for S1–S11 and S20–S24 |
+| `13--methanoflorens.sh` | Methanoflorens comparisons, clock estimates, Fig. 7 and supplementary material |
 | `generate_dart_tables.R` | DART supplementary tables |
 | `generate_mag_table.R` | MAG quality table |
 | `rerender_heatmap.R` | Functional heatmap figure |
 
 ## Workflows
 
-All pipelines use Snakemake (≥7.0) with conda environments.
+The community workflows use Snakemake and conda. The genome and pangenome workflows use Nextflow DSL2. Set the input, database and software paths in the corresponding configuration before running.
 
 ### Taxonomic profiling (`wf/analysis/taxonomy/`)
 Read preprocessing, mapping to the hires taxonomic database, filterBAM filtering, and metaDMG damage authentication.
@@ -76,12 +76,12 @@ DART gene prediction on ancient reads, MMseqs2 search against KEGG/CAZy database
 ### MAG quality assessment (`wf/binning/`)
 CheckM2 completeness/contamination, GUNC chimerism detection, and GTDB-Tk phylogenetic classification of recovered MAGs.
 
-### Evolutionary stasis (`wf/stasis/`)
-Phylogenomics pipeline for Methanoflorens: marker gene extraction, alignment, IQ-TREE ML trees, BEAST2 tip-dating, SNP matrix construction, and pN/pS calculation.
+### Methanoflorens (`wf/stasis/`)
+The [revision workflow](wf/stasis/README.md) compares the original and long-extraction genomes with modern relatives. The [publication scripts](wf/stasis/section5/publication/README.md) reproduce the figures and tables from frozen inputs.
 
 ## Requirements
 
-- R ≥ 4.0 with tidyverse, phyloseq, ape, ggtree, openxlsx, and related packages
+- R ≥ 4.2 with tidyverse, phyloseq, ape, ggtree, openxlsx, and related packages
 - Snakemake ≥ 7.0, conda/mamba
 - DART/AGP (see [DART repository](https://github.com/genomewalker/damage-aware-read-tagger))
 
