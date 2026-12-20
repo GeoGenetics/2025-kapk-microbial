@@ -4,7 +4,7 @@ This figure places the two Kap København MAGs and the 19 modern ingroup genomes
 
 ## Reproduction
 
-Start in this directory with the private `Context-inputs.tar.gz` archive. The archive contains genome FASTAs, profile HMMs, the panel manifest, the focal nucleotide tree and checksums. The manifest in this directory pins those inputs independently. Keep the staging path separate from the output. The driver requires a fresh output directory and Python assertions.
+Start in this directory with the [Context-inputs.tar.gz archive](http://files.metagenomics.eu/2025-kapk-microbial-v3/Context-inputs.tar.gz). The archive contains genome FASTAs, profile HMMs, the panel manifest, the focal nucleotide tree and checksums. The manifest in this directory pins those inputs independently. Keep the staging path separate from the output. The driver requires a fresh output directory and Python assertions.
 
 ```bash
 mkdir -p "$STAGE"

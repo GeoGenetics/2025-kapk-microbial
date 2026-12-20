@@ -9,7 +9,7 @@ Run from a separate work directory with Nextflow and the programs below on PATH.
 - `genomes/<tip>.fa` contains one FASTA per row of the catalogue, including the original contig order and headers. The `file_sha256` column identifies the exact input file. No reads or reference web services are required.
 - `pangenomegraphengine.py` is the archived anvi’o source file. [engine.sha256](engine.sha256) identifies the file. The original source snapshot lacks a release tag, so we identify it by its checksum. Only use the matching file.
 
-The local input archive is named `Section5-graph-inputs.tar.gz`. The sequences and upstream source are maintained separately from this repository. A public data accession has not yet been assigned.
+Download [Section5-graph-inputs.tar.gz](http://files.metagenomics.eu/2025-kapk-microbial-v3/Section5-graph-inputs.tar.gz). The sequences and upstream source are maintained separately from this repository. A public data accession has not yet been assigned.
 
 ```bash
 WF=/absolute/path/to/2025-kapk-microbial/wf/stasis/section5/pangenome

@@ -32,5 +32,7 @@ wait "$pid"
     sha256sum --quiet -c "$publication/archives.sha256"
     cp "$here/community.sha256" community.sha256
     cp "$here/ERDA.md" README.md
-    sha256sum -- *.tar.gz community.sha256 README.md > SHA256SUMS
+    cp "$here/index.html" "$here/anvio-GPL-3.0.txt" .
+    sha256sum -- *.tar.gz community.sha256 README.md index.html anvio-GPL-3.0.txt > SHA256SUMS
+    sha256sum --quiet -c "$here/v3.sha256"
 )

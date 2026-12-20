@@ -1,6 +1,6 @@
 # Figure 7 and supplementary material
 
-Run the commands below from `analysis/` in a clean checkout. Use the [matching ERDA files](../../../../analysis/.scripts/ERDA.md) and a new directory for every output.
+Run the commands below from `analysis/` in a clean checkout. Follow the [download instructions](../../../../analysis/README.md) for the [version 3 data](http://files.metagenomics.eu/2025-kapk-microbial-v3/). Use a new directory for every output.
 
 ## Requirements
 

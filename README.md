@@ -25,13 +25,13 @@ Use the [Methanoflorens workflow](wf/stasis/README.md) for Fig. 7, Extended Data
 
 ## Data
 
-Use the [revision data manifest](analysis/.scripts/ERDA.md) with the matching code. The revised archives are staged separately pending release. The previous analysis files are hosted at files.metagenomics.eu as [v2 data](http://files.metagenomics.eu/2025-kapk-microbial-v2/data.tar.gz) and [v2 results](http://files.metagenomics.eu/2025-kapk-microbial-v2/results.tar.gz). The ERDA DOIs identify the [re-extraction reads](https://doi.org/n59w) and the [taxonomic database](https://doi.org/n6ks).
+Use the [revision data manifest](analysis/.scripts/ERDA.md) with the matching code. Download the [version 3 analysis files](http://files.metagenomics.eu/2025-kapk-microbial-v3/), including both checksum files and the licence, into one directory. The previous analysis files are hosted at files.metagenomics.eu as [v2 data](http://files.metagenomics.eu/2025-kapk-microbial-v2/data.tar.gz) and [v2 results](http://files.metagenomics.eu/2025-kapk-microbial-v2/results.tar.gz). The ERDA DOIs identify the [re-extraction reads](https://doi.org/n59w) and the [taxonomic database](https://doi.org/n6ks).
 
 Start with a clean checkout. Set `ERDA` to the absolute path of the downloaded directory.
 
 ```bash
 cd analysis
-(cd "$ERDA" && sha256sum -c SHA256SUMS)
+(cd "$ERDA" && sha256sum -c - && sha256sum -c SHA256SUMS) < .scripts/v3.sha256
 tar -xzf "$ERDA/data.tar.gz"
 tar -xzf "$ERDA/results.tar.gz"
 sha256sum --quiet -c "$ERDA/community.sha256"
