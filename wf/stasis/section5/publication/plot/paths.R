@@ -29,17 +29,25 @@ panelE=function(){
  }
  L(24,237,1175,237,'#D6DAD9',.64)
  L(896,13,896,226,'#D6DAD9',.64)
- glyph(913,211,'MAGs per link',fontSoft,0,.92,2)
+ dot(922,216,'#EAF1F5',7,'#486E89',.7)
+ glyph(936,216,'bin_32 residue',ink,0,.81)
+ dot(1048,216,'#B52B3E',7)
+ glyph(1062,216,'No modern match',ink,0,.81)
+ dot(922,191,'#FFF0D6',7,'#AA6412',.7)
+ glyph(936,191,'Alternative residue',ink,0,.81)
+ polygon(922+c(-4.4,0,4.4),166+c(3.6,-3.6,3.6),col=ink,border=NA)
+ glyph(936,166,'Modern residue on second 119_50 contig',ink,0,.8)
+ glyph(913,129,'MAGs per link',fontSoft,0,.88,2)
  for(i in 1:3){
   n=c(1,10,19)[i];x=916+88*(i-1)
-  L(x,178,x+31,178,pathColour,pathLwd(n))
-  glyph(x+40,178,n,ink,0,.85)
+  L(x,102,x+31,102,pathColour,pathLwd(n))
+  glyph(x+40,102,n,ink,0,.85)
  }
- glyph(913,116,'MAGs with alternative residue',fontSoft,0,.88,2)
+ glyph(913,62,'MAGs with alternative residue',fontSoft,0,.88,2)
  for(i in 1:4){
   x=918+(i-1)*70;n=c(0,1,5,15)[i]
-  dot(x,67,if(n==0)'#BFC6C8' else muted,if(n==0)1.65 else dotR(n))
-  glyph(x+15,67,n,ink,0,.85)
+  dot(x,32,if(n==0)'#BFC6C8' else muted,if(n==0)1.65 else dotR(n))
+  glyph(x+15,32,n,ink,0,.85)
  }
  x0=111
  nsite=0;edgetotal=0
