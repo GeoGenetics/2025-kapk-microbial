@@ -30,6 +30,7 @@ rule agp_predict:
             --fasta-aa {output.faa} \
             --summary {output.summary} \
             --domain {params.domain} \
+            --adaptive \
             --threads {threads} \
             -v 2>&1 | tee {log}
 
