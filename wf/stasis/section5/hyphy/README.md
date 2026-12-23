@@ -1,6 +1,6 @@
 # HyPhy and ESM-C comparisons
 
-For the comparison use the HyPhy directory in the extracted replay folder and the corrected Atlas layer-60 eco/contrasts.tsv from the ESM-C analysis. The latter includes the catalogue labels and residue structure annotations. Use Python 3.12 with Biopython, SciPy, NumPy and pandas.
+For the comparison use the HyPhy directory in the extracted analyses folder and the corrected Atlas layer-60 eco/contrasts.tsv from the ESM-C analysis. The latter includes the catalogue labels and residue structure annotations. Use Python 3.12 with Biopython, SciPy, NumPy and pandas.
 
 ```bash
 python3 hyphy/compare.py "$INPUTS/HyPhy" "$INPUTS/eco/contrasts.tsv" HyPhy-ESMC.tsv

@@ -30,7 +30,7 @@ def contigs(path):
         return {r.name: len(r.sequence) for r in f}
 
 
-qc = read(replay / "frozen/plot/QC.tsv").set_index("tip")
+qc = read(replay / "figure7/plot/QC.tsv").set_index("tip")
 order = read(replay / "expected/Tree-order.tsv").set_index("tip")
 quality = read(Path(__file__).resolve().parents[3] / "binning/catalogue.tsv").set_index("Name")
 for name, key in [("bin_32", "119_50__bin_32"), ("bin_93", "long_unmerged__bin_93")]:
@@ -52,7 +52,7 @@ for tip in list(order.index) + ["OUT"]:
         record.update(region="Outgroup", source="Rooting only")
     else:
         t = order.loc[tip]
-        fasta = replay / "data/genomes" / (tip + ".fa")
+        fasta = replay / "pangenome/genomes" / (tip + ".fa")
         assert (
             hashlib.sha256(fasta.read_bytes()).hexdigest()
             == t.sequence_sha256

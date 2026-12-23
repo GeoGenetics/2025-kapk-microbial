@@ -28,7 +28,7 @@ expected = clades(ref)
 assert len(expected) == 21
 strip = re.compile(rb"\[.*?\]|:[+\-\d.eE]+")
 count = 0
-with zipfile.ZipFile(root / "BEAST2-22tips-local.zip") as archive:
+with zipfile.ZipFile(root / "beast2-runs.zip") as archive:
     dirs = [n[:-9] for n in archive.namelist() if n.endswith("/model.xml")]
     assert len(dirs) == 64
     for folder in dirs:

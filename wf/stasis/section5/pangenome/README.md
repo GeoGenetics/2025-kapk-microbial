@@ -9,15 +9,15 @@ Run from a separate work directory with Nextflow and the programs below on PATH.
 - `genomes/<tip>.fa` contains one FASTA per row of the catalogue, including the original contig order and headers. The `file_sha256` column identifies the exact input file. No reads or reference web services are required.
 - `pangenomegraphengine.py` is the archived anvi’o source file. [engine.sha256](engine.sha256) identifies the file. The original source snapshot lacks a release tag, so we identify it by its checksum. Only use the matching file.
 
-Download [Section5-graph-inputs.tar.gz](http://files.metagenomics.eu/2025-kapk-microbial-v3/Section5-graph-inputs.tar.gz). The sequences and upstream source are maintained separately from this repository. A public data accession has not yet been assigned.
+Download [pangenome.tar.gz](http://files.metagenomics.eu/2025-kapk-microbial-v4/pangenome.tar.gz). The sequences and upstream source are maintained separately from this repository. A public data accession has not yet been assigned.
 
 ```bash
 WF=/absolute/path/to/2025-kapk-microbial/wf/stasis/section5/pangenome
-tar -xzf Section5-graph-inputs.tar.gz
+tar -xzf pangenome.tar.gz
 mkdir -p scratch
 export TMPDIR="$PWD/scratch" NXF_TEMP="$PWD/scratch"
 export NXF_OPTS="-Djava.io.tmpdir=$TMPDIR"
-nextflow run "$WF/main.nf" --inputs "$PWD/data" --threads 14 --outdir "$PWD/results"
+nextflow run "$WF/main.nf" --inputs "$PWD/pangenome" --threads 14 --outdir "$PWD/results"
 ```
 
 The tested software versions are Nextflow 26.04.6, Java 17, Python 3.12.3 with Biopython 1.86 and NetworkX 3.6.1, Prodigal 2.6.3, DIAMOND 2.2.5, MCL 22-282 and R 4.2.2. The R script uses base graphics. All programs run on CPU. Keep the Nextflow work directory to resume after an interruption with `-resume`.

@@ -4,13 +4,13 @@ Use the original 119_50 bin_32 and native long-unmerged bin_93. The MAGs are def
 
 ## Reproduction
 
-Use an empty output path on writable scratch space. ASSIGNED is the Section 5 assigned input directory with O.assembly.fa, U.assembly.fa and four BAMs. REPLAY contains data/genomes, expected/Tree-order.tsv, frozen/plot/QC.tsv and the extracted supplement-inputs/outputs/Section5-20261218/gene-contig-damage/Contig-damage.xlsx. Keep the two input directories read-only. Run from this directory.
+Use an empty output path on writable scratch space. ASSIGNED is the Section 5 assigned input directory with O.assembly.fa, U.assembly.fa and four BAMs. REBUILT is the unpacked revision directory. It contains pangenome/genomes, expected/Tree-order.tsv, figure7/plot/QC.tsv and the extracted supplement-inputs/outputs/Section5-20261218/gene-contig-damage/Contig-damage.xlsx. Keep the two input directories read-only. Run from this directory.
 
     export AMBER_POLISH=/absolute/path/to/amber
     export METADMG_BIN=/absolute/path/to/metaDMG
     export METADMG_CPP=/absolute/path/to/metaDMG-cpp
     bash run.sh "$ASSIGNED" "$OUT"
-    python3 report.py "$OUT" "$REPLAY" "$OUT/results"
+    python3 report.py "$OUT" "$REBUILT" "$OUT/results"
     python3 tables.py "$OUT/results"
 
 To rebuild Supplementary Table 26 directly from the released TSVs, extract Table-26-data.zip into a clean directory and run `python3 tables.py DIRECTORY`. The exporter checks the workbook by reading back every cell. The web repository uses `python3 scripts/export_authentication.py DIRECTORY` after this step.

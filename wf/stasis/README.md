@@ -1,6 +1,6 @@
 # Methanoflorens genome comparisons
 
-Start with the [revision data](../../analysis/.scripts/ERDA.md). Use the [publication workflow](section5/publication/README.md) to reproduce results from the archived inputs.
+Start with the [analysis files](../../analysis/.scripts/DATA.md). Use the [publication workflow](section5/publication/README.md) to reproduce results from the archived inputs.
 
 | Analysis | Input | Workflow |
 |----------|-------|----------|

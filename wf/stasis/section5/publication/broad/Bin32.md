@@ -2,10 +2,10 @@
 
 Use this standalone supplementary figure to show the genomic context of bin_32, the more complete Kap København MAG. The separate analysis including both Kap København genomes remains a sensitivity comparison. The focal nucleotide chronogram and its calibration are unchanged.
 
-Run the following commands in the repository's wf/stasis/section5/publication/broad directory with the original Context-inputs archive prepared as described in README.md. PyMuPDF and Pillow are needed for the final PDF and PNG checks.
+Run the following commands in the repository's wf/stasis/section5/publication/broad directory with the marker-phylogeny archive prepared as described in README.md. PyMuPDF and Pillow are needed for the final PDF and PNG checks.
 
 ```bash
-bash bin32.sh "$STAGE/input" "$STAGE/run92" 6
+bash bin32.sh "$STAGE/marker-phylogeny" "$STAGE/run92" 6
 python3 package_bin32.py "$STAGE/run92" "$STAGE/primary-phylogeny"
 (cd "$STAGE/primary-phylogeny" && sha256sum --quiet -c SHA256SUMS)
 ```

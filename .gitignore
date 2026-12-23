@@ -20,7 +20,7 @@ analysis/scripts/smags-profiling.R
 analysis/scripts/run_agp_damage_array.slurm.sh
 analysis/scripts/run_agp_damage_pipeline.sh
 
-# Data directories — distributed via ERDA, not GitHub
+# Data directories — distributed at files.metagenomics.eu, not GitHub
 analysis/manuscript/
 
 # Output figures and internal documents

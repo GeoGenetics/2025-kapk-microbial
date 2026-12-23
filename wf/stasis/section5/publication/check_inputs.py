@@ -1,4 +1,4 @@
-"""Cross-check the genomes, clock, gene clusters and figure inputs before replay."""
+"""Cross-check the genomes, clock, gene clusters and figure inputs before rebuilding the results."""
 
 import csv
 import hashlib
@@ -10,7 +10,7 @@ if not __debug__:
 
 root = Path(sys.argv[1])
 code = Path(__file__).resolve().parent.parent
-plot = root / "frozen/plot"
+plot = root / "figure7/plot"
 graph = root / "expected/graph"
 
 
@@ -36,15 +36,15 @@ def check(directory, manifest):
 panel = unique(plot / "panel-A-tips.tsv", "tip", "sequence_sha256", 21)
 assert panel == unique(code / "pangenome/catalog.tsv", "tip", "file_sha256", 21)
 for tip, digest in panel.items():
-    genome = root / "data/genomes" / (tip + ".fa")
+    genome = root / "pangenome/genomes" / (tip + ".fa")
     assert hashlib.sha256(genome.read_bytes()).hexdigest() == digest, tip
-check(root / "data", code / "pangenome/engine.sha256")
+check(root / "pangenome", code / "pangenome/engine.sha256")
 check(graph, code / "pangenome/expected.sha256")
 assert unique(graph / "ring.tsv", "name", "modern", 2079) == unique(
     plot / "ordered-genes.tsv", "name", "modern", 2079
 )
 assert rows(graph / "mtr-edges.tsv") == rows(plot / "mtr-edges.tsv")
-with (root / "replay/Uboth.fa").open() as f:
+with (root / "analyses/Uboth.fa").open() as f:
     tips = [line[1:].strip().split()[0] for line in f if line.startswith(">")]
 expected = {r["tree"] for r in rows(plot / "panel-A-tips.tsv")}
 assert len(tips) == 22 and set(tips) == expected | {"outgroup_GCA963719035"}, (

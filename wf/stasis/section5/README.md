@@ -1,6 +1,6 @@
 # Section 5 genome inputs
 
-For Fig. 7 and the supplementary material, use the [publication scripts](publication/README.md). For the primary 22-tip analysis, see [clock replay and topology checks](dating/README.md). The [pangenome](pangenome/README.md) uses 21 genomes. The [ESM-C comparison](esmc/README.md) concerns modern protein sequences.
+For Fig. 7 and the supplementary material, use the [publication scripts](publication/README.md). For the primary 22-tip analysis, see [clock estimates and topology checks](dating/README.md). The [pangenome](pangenome/README.md) uses 21 genomes. The [ESM-C comparison](esmc/README.md) concerns modern protein sequences.
 
 ## Upstream assembly and polishing
 

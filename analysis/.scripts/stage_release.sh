@@ -20,7 +20,7 @@ archive() {
             if ((name ~ /^results\// ? "results" : "data") == group) print name
         }' "$here/community.sha256" |
         tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --no-recursion \
-            -cf - --verbatim-files-from -T - | gzip -n -3 > "$out/$group.tar.gz"
+            -cf - --verbatim-files-from -T - | gzip -n -3 > "$out/community-$group.tar.gz"
     )
 }
 archive data &
@@ -31,8 +31,8 @@ wait "$pid"
     cd "$out"
     sha256sum --quiet -c "$publication/archives.sha256"
     cp "$here/community.sha256" community.sha256
-    cp "$here/ERDA.md" README.md
-    cp "$here/index.html" "$here/anvio-GPL-3.0.txt" .
-    sha256sum -- *.tar.gz community.sha256 README.md index.html anvio-GPL-3.0.txt > SHA256SUMS
-    sha256sum --quiet -c "$here/v3.sha256"
+    cp "$here/DATA.md" README.md
+    cp "$here/index.html" "$here/clock-viewer.html" "$here/anvio-GPL-3.0.txt" .
+    sha256sum -- *.tar.gz community.sha256 README.md index.html clock-viewer.html anvio-GPL-3.0.txt > SHA256SUMS
+    sha256sum --quiet -c "$here/v4.sha256"
 )

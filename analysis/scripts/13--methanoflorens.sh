@@ -24,8 +24,8 @@ if [[ "$mode" == unpack ]]; then
     inputs="$dest"
 fi
 if [[ "$mode" == verify || "$mode" == unpack || "$mode" == all ]]; then
-    (cd "$inputs"; sha256sum --quiet -c "$pub/replay-inputs.sha256")
-    for pair in frozen:figure-inputs.sha256 input:broad/inputs.sha256 supplement-inputs:supplement-inputs.sha256; do
+    (cd "$inputs"; sha256sum --quiet -c "$pub/analyses.sha256")
+    for pair in figure7:figure-inputs.sha256 marker-phylogeny:broad/inputs.sha256 supplement-inputs:supplement-inputs.sha256; do
         (cd "$inputs/${pair%:*}"; cmp SHA256SUMS "$pub/${pair#*:}"; sha256sum --quiet -c SHA256SUMS)
     done
     python3 "$pub/check_inputs.py" "$inputs"
@@ -33,20 +33,20 @@ if [[ "$mode" == verify || "$mode" == unpack || "$mode" == all ]]; then
 fi
 export TMPDIR="$dest/tmp" MPLCONFIGDIR="$dest/mpl" MAFFT_TMPDIR="$dest/tmp"
 mkdir "$TMPDIR" "$MPLCONFIGDIR"
-replay="$inputs/replay"
+analyses="$inputs/analyses"
 if [[ "$mode" == estimates || "$mode" == all ]]; then
-    (cd "$inputs"; sha256sum --quiet -c "$pub/replay-inputs.sha256")
-    python3 "$code/dating/replay.py" "$replay" "$dest/Clock.tsv"
+    (cd "$inputs"; sha256sum --quiet -c "$pub/analyses.sha256")
+    python3 "$code/dating/replay.py" "$analyses" "$dest/Clock.tsv"
     cmp "$inputs/expected/Clock.tsv" "$dest/Clock.tsv"
-    python3 "$code/dating/topology.py" "$replay"
-    python3 "$code/esmc/replay.py" "$replay/eco" "$dest/contrasts.tsv"
-    python3 "$code/esmc/length.py" "$replay/eco" "$dest/length-check.tsv"
-    python3 "$code/hyphy/compare.py" "$replay/HyPhy" "$replay/eco/contrasts.tsv" "$dest/HyPhy-ESMC.tsv"
+    python3 "$code/dating/topology.py" "$analyses"
+    python3 "$code/esmc/replay.py" "$analyses/eco" "$dest/contrasts.tsv"
+    python3 "$code/esmc/length.py" "$analyses/eco" "$dest/length-check.tsv"
+    python3 "$code/hyphy/compare.py" "$analyses/HyPhy" "$analyses/eco/contrasts.tsv" "$dest/HyPhy-ESMC.tsv"
 fi
 if [[ "$mode" == figure || "$mode" == all ]]; then
-    bash "$pub/reconstruct.sh" "$inputs/frozen" "$dest/figure"
+    bash "$pub/reconstruct.sh" "$inputs/figure7" "$dest/figure"
     fig="$dest/figure/proof"
-    python3 "$pub/structure/verify_display.py" "$fig" "$dest/figure/structure/predictions" "$replay/source.fa"
+    python3 "$pub/structure/verify_display.py" "$fig" "$dest/figure/structure/predictions" "$analyses/source.fa"
     python3 "$pub/palette/check_render.py" "$dest/figure" "$dest/Rendered-sites.tsv"
     python3 "$pub/../../../binning/update_quality.py" "$inputs/expected/Tree-order.tsv" "$dest/Tree-order.tsv"
     cmp "$dest/Tree-order.tsv" "$fig/Tree-order.tsv"
@@ -58,6 +58,6 @@ if [[ "$mode" == supplement || "$mode" == all ]]; then
     bash "$pub/supplement.sh" "$inputs/supplement-inputs" "$dest/supplement" "$dest/render"
 fi
 if [[ "$mode" == context ]]; then
-    bash "$pub/broad/bin32.sh" "$inputs/input" "$dest/markers" "${JOBS:-6}"
+    bash "$pub/broad/bin32.sh" "$inputs/marker-phylogeny" "$dest/markers" "${JOBS:-6}"
     python3 "$pub/broad/package_bin32.py" "$dest/markers" "$dest/phylogeny"
 fi

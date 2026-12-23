@@ -4,7 +4,7 @@ Use the audited eco directory. The earlier features came from a different sparse
 
 The comparison uses 36 distinct modern protein sequences from the 19-genome panel. The bin_32 residue defines one state. Neither Kap København MAG is encoded. The neural network takes a sequence as input and does not use a phylogeny. A complete gene prediction here means no contig-edge flag or nonstandard amino acid, which does not guarantee a correct translation start.
 
-## Replay
+## Rebuild from stored outputs
 
 Run from the Section 5 directory with Python 3.12, pandas and NumPy.
 

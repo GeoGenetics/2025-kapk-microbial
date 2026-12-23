@@ -14,7 +14,7 @@ Use the [Methanoflorens workflow](wf/stasis/README.md) for Fig. 7, Extended Data
 │   ├── scripts/          # Community analyses and figure scripts (01–13)
 │   │   └── extra/        # Auxiliary scripts (simulations, benchmarks, sourcetracker curation)
 │   ├── libs/             # Shared R helper functions
-│   └── .scripts/         # Packaging utilities (stage_erda.sh)
+│   └── .scripts/         # Packaging utilities (stage_release.sh)
 └── wf/
     ├── analysis/
     │   ├── function/     # DART/AGP functional profiling pipeline (KEGG + CAZy)
@@ -25,17 +25,17 @@ Use the [Methanoflorens workflow](wf/stasis/README.md) for Fig. 7, Extended Data
 
 ## Data
 
-Use the [revision data manifest](analysis/.scripts/ERDA.md) with the matching code. Download the [version 3 analysis files](http://files.metagenomics.eu/2025-kapk-microbial-v3/), including both checksum files and the licence, into one directory. The previous analysis files are hosted at files.metagenomics.eu as [v2 data](http://files.metagenomics.eu/2025-kapk-microbial-v2/data.tar.gz) and [v2 results](http://files.metagenomics.eu/2025-kapk-microbial-v2/results.tar.gz). The ERDA DOIs identify the [re-extraction reads](https://doi.org/n59w) and the [taxonomic database](https://doi.org/n6ks).
+Download the [analysis files](http://files.metagenomics.eu/2025-kapk-microbial-v4/) into one directory. The [download README](analysis/.scripts/DATA.md) says what each archive contains. The [re-extraction reads](https://doi.org/n59w) and the [taxonomic database](https://doi.org/n6ks) are archived separately on ERDA.
 
-Start with a clean checkout. Set `ERDA` to the absolute path of the downloaded directory.
+Start with a clean checkout. Set `DATA` to the absolute path of the download directory.
 
 ```bash
 cd analysis
-(cd "$ERDA" && sha256sum -c - && sha256sum -c SHA256SUMS) < .scripts/v3.sha256
-tar -xzf "$ERDA/data.tar.gz"
-tar -xzf "$ERDA/results.tar.gz"
-sha256sum --quiet -c "$ERDA/community.sha256"
-bash scripts/13--methanoflorens.sh unpack "$ERDA" revision
+(cd "$DATA" && sha256sum -c - && sha256sum -c SHA256SUMS) < .scripts/v4.sha256
+tar -xzf "$DATA/community-data.tar.gz"
+tar -xzf "$DATA/community-results.tar.gz"
+sha256sum --quiet -c "$DATA/community.sha256"
+bash scripts/13--methanoflorens.sh unpack "$DATA" revision
 ```
 
 The taxonomic database used for profiling is available at: https://doi.org/n6ks

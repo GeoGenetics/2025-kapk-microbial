@@ -1,21 +1,21 @@
 # Figure 7 and supplementary material
 
-Run the commands below from `analysis/` in a clean checkout. Follow the [download instructions](../../../../analysis/README.md) for the [version 3 data](http://files.metagenomics.eu/2025-kapk-microbial-v3/). Use a new directory for every output.
+Run the commands below from `analysis/` in a clean checkout. Follow the [download instructions](../../../../analysis/README.md) for the [analysis files](http://files.metagenomics.eu/2025-kapk-microbial-v4/). Use a new directory for every output.
 
 ## Requirements
 
 - Linux, Bash, GNU tar, gzip, GNU coreutils, fontconfig, pkg-config, libpng and a C++17 compiler.
 - Python 3.12 with the [tested package versions](requirements.txt) and PyMOL 3.1 for structure rendering.
 - R 4.2.2 with Cairo, the png package and Arial. The tables use DejaVu Sans. Set `KAPK_TABLE_FONT` to an installed DejaVuSans.ttf if fontconfig cannot find it.
-- Use `RSCRIPT`, `PYMOL_LIBS` and `PYMOL_LD` for installations outside the default search paths. Use a writable `TMPDIR`. Leave Python assertions enabled. Allow at least 12 GB of free space for the revision replay, in addition to the download and community data.
+- Use `RSCRIPT`, `PYMOL_LIBS` and `PYMOL_LD` for installations outside the default search paths. Use a writable `TMPDIR`. Leave Python assertions enabled. Allow at least 12 GB of free space for the rebuilt results, in addition to the download and community data.
 
 ## Reproduce the results
 
 ```bash
-export ERDA=/path/to/download
+export DATA=/path/to/download
 export TMPDIR="$PWD/scratch"
 mkdir -p "$TMPDIR"
-bash scripts/13--methanoflorens.sh unpack "$ERDA" revision
+bash scripts/13--methanoflorens.sh unpack "$DATA" revision
 bash scripts/13--methanoflorens.sh all revision paper
 ```
 
@@ -32,15 +32,15 @@ Use `bash scripts/13--methanoflorens.sh verify revision` to repeat the input che
 
 ## Scope
 
-- [Dating](../dating/README.md) recalculates estimates from 64 stored BEAST2 chains and checks their topologies. The outgroup is omitted in panel A and retained in the complete tree. The replay does not refit the clocks.
-- [Figure 7](structure/Legend.md) uses archived alignments, identity tables, gene clusters and model predictions. The renderer verifies model, residue and coordinate correspondence. See the [structure checks](palette/README.md). The [pangenome workflow](../pangenome/README.md) regenerates the cluster and adjacency tables from the 21 FASTAs in `revision/data`. Use `revision/expected/graph` for comparison.
-- [ESM-C](../esmc/README.md) and [HyPhy](../hyphy/README.md) use the saved feature projections and model outputs in `revision/replay`. Absolute directory prefixes were removed from the HyPhy path metadata. The replay compares states and statistics without running inference again.
+- [Dating](../dating/README.md) recalculates estimates from 64 stored BEAST2 chains and checks their topologies. The outgroup is omitted in panel A and retained in the complete tree. The clocks are not refitted.
+- [Figure 7](structure/Legend.md) uses archived alignments, identity tables, gene clusters and model predictions. The renderer verifies model, residue and coordinate correspondence. See the [structure checks](palette/README.md). The [pangenome workflow](../pangenome/README.md) regenerates the cluster and adjacency tables from the 21 FASTAs in `revision/pangenome`. Use `revision/expected/graph` for comparison.
+- [ESM-C](../esmc/README.md) and [HyPhy](../hyphy/README.md) use the saved feature projections and model outputs in `revision/analyses`. Absolute directory prefixes were removed from the HyPhy path metadata. The scripts compare states and statistics without running inference again.
 - The [marker phylogeny](broad/Bin32.md) is optional. Its branch lengths are in amino acid substitutions per site. The dating alignment is separate.
 - Raw reads, original BAMs, inference databases and GPU model weights are outside these archives. The [upstream reconstruction](../README.md) documents additional inputs and validation limits. The complete raw workflow has not been rerun as part of this release.
 
 ## Community tables
 
-Extract the community archives as described in the [analysis README](../../../../analysis/README.md). The R scripts produce source tables. The publication workflow preserves the archived editorial formatting for the other tables and rebuilds S19 from the [two AMBER runs](../../../binning/README.md). To compare the R outputs with the published workbooks, run the following after the publication replay.
+Extract the community archives as described in the [analysis README](../../../../analysis/README.md). The R scripts produce source tables. The publication workflow preserves the archived editorial formatting for the other tables and rebuilds S19 from the [two AMBER runs](../../../binning/README.md). To compare the R outputs with the published workbooks, run the following after the publication step.
 
 ```bash
 Rscript scripts/12--summary-tables.R
@@ -53,4 +53,4 @@ The check compares all rows, including duplicates, after parsing numeric cells a
 
 ## Packaging
 
-From the repository root, `bash analysis/.scripts/stage_erda.sh COMMUNITY REVISION DESTINATION` creates a new directory with the two community archives, the five verified revision archives and checksums. COMMUNITY contains data, results and manuscript/tables. REVISION contains the five pinned downloads. The script includes only the files in the manifest and performs no upload.
+From the repository root, `bash analysis/.scripts/stage_release.sh COMMUNITY REVISION DESTINATION` creates a new directory with the two community archives, the five verified revision archives, the clock viewer and checksums. COMMUNITY contains data, results and manuscript/tables. REVISION contains the five pinned downloads. The script includes only the files in the manifest and performs no upload.

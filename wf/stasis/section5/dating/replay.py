@@ -61,7 +61,7 @@ def run(root, out):
         ]
     ]
     used = set()
-    with zipfile.ZipFile(root / "BEAST2-22tips-local.zip") as z:
+    with zipfile.ZipFile(root / "beast2-runs.zip") as z:
         for tag in ("OL", "L", "F27", "F54"):
             free = tag.startswith("F")
             prefix = "free" if free else "fixed"
