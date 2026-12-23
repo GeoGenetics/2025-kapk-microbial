@@ -49,7 +49,7 @@ Rscript scripts/generate_mag_table.R
 python3 ../wf/stasis/section5/publication/check_tables.py results/tables paper/supplement/Tables
 ```
 
-The check compares all rows, including duplicates, after parsing numeric cells at 15 significant digits. S4 prints NA where the R export leaves mapping quality empty. Its continuous measurements can differ by one unit in the last exported decimal place. The comparison reports exact differences and the maximum relative difference separately. Identifiers, counts and taxonomic labels must agree. S12 contains curated KEGG definitions supplied with the source workbooks. S10 and S11 use the manuscript threshold of D-max > 0.11. The unrounded empirical threshold in `results/damage/dmg_thresholds.tsv` is used in the separate MAG distribution analysis.
+The check compares all rows, including duplicates, after parsing numeric cells at 15 significant digits. Two tables differ from the R output by design: in S07, 50 compound names lose their formatting tags, and S18 gains the two group columns shown in Fig. 5. Both changes are made by `revisions/workbooks.py`. S4 prints NA where the R export leaves mapping quality empty. Its continuous measurements can differ by one unit in the last exported decimal place. The comparison reports exact differences and the maximum relative difference separately. Identifiers, counts and taxonomic labels must agree. S12 contains curated KEGG definitions supplied with the source workbooks. S10 and S11 use the manuscript threshold of D-max > 0.11. The unrounded empirical threshold in `results/damage/dmg_thresholds.tsv` is used in the separate MAG distribution analysis.
 
 ## Packaging
 

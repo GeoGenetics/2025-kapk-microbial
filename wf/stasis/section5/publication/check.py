@@ -36,7 +36,7 @@ if __name__ == "__main__":
     with ThreadPoolExecutor(5) as pool:
         counts = list(pool.map(check_sheet, entries))
     total, number = map(sum, zip(*counts))
-    assert total == 170120
+    assert total == 170890  # 170,120 data rows in S1-S24, plus 748 in S9b and 22 in S18b
     assert [int(r["Data rows"]) for r in entries if r["Table"]=="S19"] == [185]
     print("Worksheets", len(entries), "rows", total, "PNG pages", number)
     for f in out.rglob("*.png"):
