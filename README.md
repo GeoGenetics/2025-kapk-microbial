@@ -1,33 +1,29 @@
 # Kap København 2-million-year-old microbial communities
 
-Analysis code and workflows for Fernandez-Guerra et al. 2025 — ancient metagenomics of the Kap København Formation, Greenland.
+Code and workflows for Fernandez-Guerra et al., the ancient metagenomics of the Kap København Formation in North Greenland. With the [analysis files](http://files.metagenomics.eu/2025-kapk-microbial-v4/), they rebuild the community analyses, Fig. 7, Extended Data Figs. 10–11 and the supplementary tables.
 
-## Revision analyses
-
-Use the [Methanoflorens workflow](wf/stasis/README.md) for Fig. 7, Extended Data Figs. 10–11 and the supplementary tables. The conditional clock analysis uses 22 genomes and 291,931 nucleotide positions.
-
-## Repository structure
+## Repository layout
 
 ```
 .
 ├── analysis/
 │   ├── scripts/          # Community analyses and figure scripts (01–13)
-│   │   └── extra/        # Auxiliary scripts (simulations, benchmarks, sourcetracker curation)
+│   │   └── extra/        # Simulations, benchmarks and SourceTracker curation
 │   ├── libs/             # Shared R helper functions
-│   └── .scripts/         # Packaging utilities (stage_release.sh)
+│   └── .scripts/         # Release packaging (stage_release.sh) and the download README
 └── wf/
     ├── analysis/
-    │   ├── function/     # DART/AGP functional profiling pipeline (KEGG + CAZy)
-    │   └── taxonomy/     # Taxonomic profiling + metaDMG authentication pipeline
-    ├── binning/          # MAG binning quality assessment (CheckM2, GUNC, GTDB-Tk)
-    └── stasis/           # Methanoflorens genomics, conditional dating and figures
+    │   ├── function/     # DART gene prediction and functional profiling (KEGG, CAZy)
+    │   └── taxonomy/     # Taxonomic profiling and metaDMG damage authentication
+    ├── binning/          # MAG quality (CheckM2, GUNC, GTDB-Tk)
+    └── stasis/           # Methanoflorens genomes, clock dating and Fig. 7
 ```
 
 ## Data
 
 Download the [analysis files](http://files.metagenomics.eu/2025-kapk-microbial-v4/) into one directory. The [download README](analysis/.scripts/DATA.md) says what each archive contains. The [re-extraction reads](https://doi.org/n59w) and the [taxonomic database](https://doi.org/n6ks) are archived separately on ERDA.
 
-Start with a clean checkout. Set `DATA` to the absolute path of the download directory.
+Start with a clean checkout and set `DATA` to the absolute path of the download directory:
 
 ```bash
 cd analysis
@@ -38,57 +34,51 @@ sha256sum --quiet -c "$DATA/community.sha256"
 bash scripts/13--methanoflorens.sh unpack "$DATA" revision
 ```
 
-The taxonomic database used for profiling is available at: https://doi.org/n6ks
-
 ## Analysis scripts
 
-Run from the `analysis/` directory in order:
+Run these from `analysis/`, in order:
 
-| Script | Description |
-|--------|-------------|
-| `01--control-analysis.R` | Control sample QC |
-| `02--prepare-taxonomic-data.R` | Taxonomic data processing |
-| `03--dmg-threshold-selection.R` | Damage threshold selection |
-| `04--taxonomic-profiling.R` | Main taxonomic profiling |
+| Script | What it does |
+|--------|--------------|
+| `01--control-analysis.R` | Checks the extraction and library controls |
+| `02--prepare-taxonomic-data.R` | Prepares the taxonomic profiles |
+| `03--dmg-threshold-selection.R` | Chooses the damage threshold |
+| `04--taxonomic-profiling.R` | Taxonomic profiles of the communities |
 | `05--sourcetracker.R` | Source tracking |
-| `06--taxonomic-mag-distribution.R` | MAG distribution analysis |
-| `07--agp-functional.R` | DART/AGP functional profiling (KEGG + CAZy) |
-| `08--virome-figures.R` | Viral community analysis |
-| `09--biomarkers.R` | Lipid biomarker analysis |
-| `10--briggs.R` | Briggs damage pattern analysis |
-| `11--reextractions.R` | Re-extraction comparison |
-| `12--summary-tables.R` | Source tables for S1–S11 and S20–S24 |
-| `13--methanoflorens.sh` | Methanoflorens comparisons, clock estimates, Fig. 7 and supplementary material |
+| `06--taxonomic-mag-distribution.R` | Distribution of the MAGs across samples |
+| `07--agp-functional.R` | Functional profiles from DART (KEGG, CAZy) |
+| `08--virome-figures.R` | Viral community |
+| `09--biomarkers.R` | Lipid biomarkers |
+| `10--briggs.R` | Damage patterns (Briggs model) |
+| `11--reextractions.R` | Comparison with the re-extractions |
+| `12--summary-tables.R` | Source tables for Supplementary Tables 1–11 and 20–24 |
+| `13--methanoflorens.sh` | Methanoflorens comparisons, clock estimates, Fig. 7 and the supplementary material |
 | `generate_dart_tables.R` | DART supplementary tables |
-| `generate_mag_table.R` | MAG quality table |
-| `rerender_heatmap.R` | Functional heatmap figure |
+| `generate_mag_table.R` | MAG quality table (Supplementary Table 19) |
+| `rerender_heatmap.R` | Functional heatmap |
+
+[analysis/README.md](analysis/README.md) explains how to rebuild everything and how to compare the result with the published workbooks.
 
 ## Workflows
 
-The community workflows use Snakemake and conda. The genome and pangenome workflows use Nextflow DSL2. Set the input, database and software paths in the corresponding configuration before running.
+The community workflows use Snakemake and conda. The genome and pangenome workflows use Nextflow DSL2. Set the input, database and software paths in each configuration before running.
 
-### Taxonomic profiling (`wf/analysis/taxonomy/`)
-Read preprocessing, mapping to the hires taxonomic database, filterBAM filtering, and metaDMG damage authentication.
-
-### Functional profiling — DART/AGP (`wf/analysis/function/`)
-DART gene prediction on ancient reads, MMseqs2 search against KEGG/CAZy databases, damage annotation via AGP, and per-sample aggregation.
-
-### MAG quality assessment (`wf/binning/`)
-The [bin catalogue](wf/binning/README.md) verifies all 53 bins from 119_50 and 132 from the pooled long-unmerged assembly, then joins CheckM2 estimates and AMBER damage measurements by run and bin identifier.
-
-### Methanoflorens (`wf/stasis/`)
-The [revision workflow](wf/stasis/README.md) compares the original and long-extraction genomes with modern relatives. The [publication scripts](wf/stasis/section5/publication/README.md) reproduce the figures and tables from frozen inputs.
+- **Taxonomic profiling** (`wf/analysis/taxonomy/`): read preprocessing, mapping to the taxonomic database, filtering with filterBAM and damage authentication with metaDMG.
+- **Functional profiling** (`wf/analysis/function/`): gene prediction on ancient reads with [DART](https://github.com/genomewalker/dart), MMseqs2 searches against KEGG and CAZy, damage annotation and per-sample summaries.
+- **MAG quality** (`wf/binning/`): the [bin catalogue](wf/binning/README.md) checks all 53 bins from 119_50 and 132 from the pooled long-unmerged assembly, then joins the CheckM2 estimates and AMBER damage measurements by run and bin.
+- **Methanoflorens** (`wf/stasis/`): the [genome comparisons](wf/stasis/README.md) compare the original and long-extraction genomes with modern relatives. The [publication scripts](wf/stasis/section5/publication/README.md) rebuild the figures and tables from the archived inputs.
 
 ## Requirements
 
-- R ≥ 4.2 with tidyverse, phyloseq, ape, ggtree, openxlsx, and related packages
-- Snakemake ≥ 7.0, conda/mamba
-- DART/AGP (see [DART repository](https://github.com/genomewalker/damage-aware-read-tagger))
+- R 4.2 with tidyverse, phyloseq, ape, ggtree, openxlsx and the other packages loaded in the scripts
+- Snakemake 7 or later, with conda or mamba
+- [DART](https://github.com/genomewalker/dart) v1.0.5 and [AMBER](https://github.com/genomewalker/amber) v1.1.0
+- For Fig. 7 and the supplementary material: Python 3.12, PyMOL 3.1 and R 4.2.2 with Cairo (see the [publication README](wf/stasis/section5/publication/README.md))
 
 ## Citation
 
-Fernandez-Guerra et al. 2025. https://doi.org/10.1101/2023.06.10.544454
+Fernandez-Guerra et al. bioRxiv (2023). https://doi.org/10.1101/2023.06.10.544454
 
 ## Contact
 
-For questions or issues, please open an issue in this repository.
+Please open an issue in this repository.

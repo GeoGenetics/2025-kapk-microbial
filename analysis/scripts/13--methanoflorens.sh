@@ -51,7 +51,8 @@ if [[ "$mode" == figure || "$mode" == all ]]; then
     python3 "$pub/../../../binning/update_quality.py" "$inputs/expected/Tree-order.tsv" "$dest/Tree-order.tsv"
     cmp "$dest/Tree-order.tsv" "$fig/Tree-order.tsv"
     for table in Tree-identity Figure-sites Highlighted-residues; do
-        cmp "$inputs/expected/$table.tsv" "$fig/$table.tsv"
+        cmp -s "$inputs/expected/$table.tsv" "$fig/$table.tsv" ||
+            python3 "$pub/same_table.py" "$inputs/expected/$table.tsv" "$fig/$table.tsv"
     done
 fi
 if [[ "$mode" == supplement || "$mode" == all ]]; then

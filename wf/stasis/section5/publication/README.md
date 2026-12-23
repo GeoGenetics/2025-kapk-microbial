@@ -4,9 +4,9 @@ Run the commands below from `analysis/` in a clean checkout. Follow the [downloa
 
 ## Requirements
 
-- Linux, Bash, GNU tar, gzip, GNU coreutils, fontconfig, pkg-config, libpng and a C++17 compiler.
+- Linux or macOS, Bash, GNU tar, gzip, GNU coreutils, fontconfig, pkg-config, libpng and a C++17 compiler. The build was also checked on an Apple Silicon Mac; there one table differs from the Linux build in the 15th digit, and the comparison allows for that.
 - Python 3.12 with the [tested package versions](requirements.txt) and PyMOL 3.1 for structure rendering.
-- R 4.2.2 with Cairo, the png package and Arial. The tables use DejaVu Sans. Set `KAPK_TABLE_FONT` to an installed DejaVuSans.ttf if fontconfig cannot find it.
+- R 4.2.2 with Cairo, png, openxlsx and Arial. The tables use DejaVu Sans. Set `KAPK_TABLE_FONT` to an installed DejaVuSans.ttf if fontconfig cannot find it.
 - Use `RSCRIPT`, `PYMOL_LIBS` and `PYMOL_LD` for installations outside the default search paths. Use a writable `TMPDIR`. Leave Python assertions enabled. Allow at least 12 GB of free space for the rebuilt results, in addition to the download and community data.
 
 ## Reproduce the results
