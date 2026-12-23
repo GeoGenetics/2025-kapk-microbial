@@ -37,7 +37,12 @@ def number(sheet):
 def newsheet(n):
   if n in SHEET: return SHEET[n]
   m=re.match(r'(26[a-g]) (.*)',n); return f'S{m[1]} - {m[2]}' if m else n
+# Titles of the April 2026 submission, kept word for word where the table still shows the same thing
+SUBMITTED={'6':'Taxonomic profiling and damage estimates for the re-extract','8':'Metadata for the sources used for the metaSourceTracker analysis',
+ '9':'Source proportion in the sinks of our study','11':'Composition and damage estimates for the MAGs recruited in this study from the Woodcroft et al. 2018',
+ '18':'IMGVR annotation of the viral references','20':'Benchmark of several Bowtie2 search parameters.'}
 def title(sheet,t):
+  if SUBMITTED.get(number(sheet)): return f'Table S{number(newsheet(sheet))}. {SUBMITTED[number(sheet)]}'
   if TITLE.get(number(sheet)): t=TITLE[number(sheet)]
   else: t=re.sub(r'^(Supplementary )?Table S?\d+[a-z]?\s*[.|]\s*','',t).rstrip('.')
   for a,b in TEXT.items(): t=t.replace(a,b)
@@ -85,6 +90,7 @@ def sheet(x,name,ss,ix,old):
   info={}
   if old:
     m=re.search(r'<c r="A1".*?</c>',x,re.S); q=CELL.match(m[0]); st=re.search(r' s="(\d+)"',q[3]); info['title']=title(name,text(q[3],q[4]))
+    if re.match(r'S1[78] ',name): x=re.sub(r'<autoFilter.*?(?:/>|</autoFilter>)','',x,flags=re.S)  # no filter in the submission
     return x[:m.start()]+inline('A',1,st[1] if st else '',info['title'])+x[m.end():],info
   i=x.index('<sheetData>'); j=x.index('</sheetData>'); pre,body,post=x[:i],x[i+11:j],x[j:]
   panel=name.startswith(BLOCK); W={}
@@ -165,6 +171,7 @@ def run(p,q):
         x,i=sheet(b.decode(),names[n],ss,base,old and not re.match(r'S(9b|18b|19)\b',names[n])); b=x.encode(); print(newsheet(names[n]),'|',i.get('title')); 
       elif n=='xl/workbook.xml':
         for a in names.values(): wb=wb.replace(f'name="{escape(a)}"',f'name="{escape(newsheet(a))}"').replace(f"'{a}'!",f"'{newsheet(a)}'!")
+        wb=re.sub(r'<definedName name="_xlnm\._FilterDatabase"[^>]*>\'S1(?:7|8a) - [^<]*</definedName>','',wb)
         b=wb.encode()
       o.writestr(n,b)
   if src!=p: os.remove(src)
