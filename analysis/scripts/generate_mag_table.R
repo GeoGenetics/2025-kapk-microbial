@@ -38,7 +38,12 @@ if (annotated) {
               gunc_reference_rep_score = "Reference representation",
               gtdb_filter = "GTDB-Tk alignment exclusion")
 }
-labels <- c(labels, AMBER = "AMBER revision", sha256 = "Raw FASTA SHA-256")
+labels <- c(labels, AMBER = "AMBER release", sha256 = "Raw FASTA SHA-256")
+# The catalogue keeps the commits that made the bins: 22bd6ea (as bd342d7) for
+# 119_50 and b95f539 (as ff49354) for long_unmerged. Both are in the v1.1.0
+# history. A v1.1.0 rerun reproduced bin_93 and 377 of 381 bin_32 contigs.
+stopifnot(all(x$AMBER %in% c("bd342d7", "ff49354")))
+x$AMBER <- "v1.1.0"
 d <- x[names(labels)]
 names(d) <- unname(labels)
 wb <- createWorkbook(creator = "Antonio Fernandez Guerra")
@@ -46,7 +51,7 @@ s <- "S19 - MAG quality"
 addWorksheet(wb, s, gridLines = FALSE)
 notes <- c("Supplementary Table 19 | Genome bins recovered from the original 119_50 library and the pooled long-extraction libraries",
            "Each row represents one unpolished bin. The 119_50 and long_unmerged assemblies share sample material. Bin numbers apply within an assembly.",
-           "Thresholds give CheckM2 completeness and contamination. The higher tier is shown separately. AMBER frequencies and amplitudes are proportions from binning, independent of the polished-genome analysis.")
+           "Thresholds give CheckM2 completeness and contamination. The higher tier is shown separately. AMBER frequencies and amplitudes are proportions from binning, independent of the polished-genome analysis. AMBER v1.1.0 is archived at https://doi.org/10.5281/zenodo.25560254.")
 if (annotated) notes[2] <- paste(notes[2], "GTDB-Tk and GUNC were run only for bins meeting the lower thresholds.")
 notes <- c(notes[1], paste(notes[2:3], collapse = " "))
 for (i in seq_along(notes)) {
