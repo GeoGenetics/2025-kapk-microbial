@@ -1,7 +1,8 @@
 # Longest exact match (>=31 nt) of each bin_32 Mtr/Mcr gene in every GTDB r226 archaeal species representative
 import gzip,subprocess,os
 from concurrent.futures import ThreadPoolExecutor
-D='/maps/projects/fernandezguerra/apps/opt/conda/envs/gtdbtk/share/gtdbtk-2.6.1/db/'
+import os
+D=os.environ['GTDBTK_DATA_PATH'].rstrip('/')+'/'  # GTDB-Tk 2.6.1 reference data, release 226
 tax=dict(l.rstrip('\n').split('\t') for l in open(D+'taxonomy/ar53_taxonomy_r226_reps.tsv'))
 def path(a):
   a=a[3:] if a[:3] in('GB_','RS_') else a;p,n=a.split('_');n0=n.split('.')[0]
