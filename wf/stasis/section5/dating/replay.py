@@ -33,7 +33,7 @@ def trace(z, path, steps, every):
     return dict(zip(header, kept.T))
 
 
-def run(root, out):
+def run(root, out, rate_out=None):
     expected = {
         n: d
         for d, n in (
@@ -61,6 +61,8 @@ def run(root, out):
         ]
     ]
     used = set()
+    # Probability that bin_32 evolves more slowly than the background (Table 30).
+    slower = [["design", "P_slower_prior", "P_slower_posterior"]]
     with zipfile.ZipFile(root / "beast2-runs.zip") as z:
         for tag in ("OL", "L", "F27", "F54"):
             free = tag.startswith("F")
@@ -74,6 +76,7 @@ def run(root, out):
                 r["diagnostic_pass"] == "TRUE" for r in scores
             )
             prob = {}
+            slow = {}
             for mode in ("prior", "data"):
                 parts = []
                 for r in manifest:
@@ -109,6 +112,8 @@ def run(root, out):
                 a32 = d["height(original)"] / 1e6 if free else np.full_like(a93, 1.92)
                 assert np.isfinite(a32).all() and np.isfinite(a93).all()
                 prob[mode] = np.mean(a93 < a32)
+                if tag != "L":
+                    slow[mode] = np.mean(d["rateOriginal"] < d["clockRate"])
                 archived = next(
                     r
                     for r in rows(z, sub + "age-difference.tsv")
@@ -117,6 +122,10 @@ def run(root, out):
                 assert (
                     len(a93) == int(archived["draws"])
                     and abs(prob[mode] - float(archived["prob_younger"])) < 1e-10
+                )
+            if tag != "L":
+                slower.append(
+                    [tag, round(float(slow["prior"]), 4), round(float(slow["data"]), 4)]
                 )
             bg = d["clockRate"] * 1e9
             r32 = d["rateOriginal"] * 1e9 if tag != "L" else bg
@@ -139,10 +148,13 @@ def run(root, out):
     assert len(used) == 64
     with out.open("w") as f:
         csv.writer(f, delimiter="\t", lineterminator="\n").writerows(summary)
+    if rate_out:
+        with rate_out.open("w") as f:
+            csv.writer(f, delimiter="\t", lineterminator="\n").writerows(slower)
     print("64 trace files, four models,", out)
 
 
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O")
-    run(Path(sys.argv[1]), Path(sys.argv[2]))
+    run(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]) if len(sys.argv) > 3 else None)

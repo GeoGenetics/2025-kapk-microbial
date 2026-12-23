@@ -4,7 +4,7 @@ Run the commands below from `analysis/` in a clean checkout. Follow the [downloa
 
 ## Requirements
 
-- Linux or macOS, Bash, GNU tar, gzip, GNU coreutils, fontconfig, pkg-config, libpng and a C++17 compiler. The build was also checked on an Apple Silicon Mac; there one table differs from the Linux build in the 15th digit, and the comparison allows for that.
+- Linux or macOS, Bash, GNU tar, gzip, GNU coreutils, fontconfig, pkg-config, libpng, a C++17 compiler and rsvg-convert (librsvg). The build was also checked on an Apple Silicon Mac; there one table differs from the Linux build in the 15th digit, and the comparison allows for that.
 - Python 3.12 with the [tested package versions](requirements.txt) and PyMOL 3.1 for structure rendering.
 - R 4.2.2 with Cairo, png, openxlsx and Arial. The tables use DejaVu Sans. Set `KAPK_TABLE_FONT` to an installed DejaVuSans.ttf if fontconfig cannot find it.
 - Use `RSCRIPT`, `PYMOL_LIBS` and `PYMOL_LD` for installations outside the default search paths. Use a writable `TMPDIR`. Leave Python assertions enabled. Allow at least 12 GB of free space for the rebuilt results, in addition to the download and community data.
@@ -19,16 +19,16 @@ bash scripts/13--methanoflorens.sh unpack "$DATA" revision
 bash scripts/13--methanoflorens.sh all revision paper
 ```
 
-The first command verifies the five revision archives against checksums in this repository. It checks the identities of the 21 genomes in the graph and figure, the clock tips, all 2,079 gene cluster counts and the Mtr adjacencies. The second runs the three publication steps. To run them individually, use a fresh destination per step.
+The first command verifies the six revision archives against checksums in this repository. It checks the identities of the 21 genomes in the graph and figure, the clock tips, all 2,079 gene cluster counts and the Mtr adjacencies. The second runs the three publication steps. To run them individually, use a fresh destination per step.
 
 | Step | Output relative to destination |
 |------|--------------------------------|
 | `estimates` | Clock.tsv, contrasts.tsv, length-check.tsv and HyPhy-ESMC.tsv |
-| `figure` | figure/proof/Figure-7.pdf, PNG, SVG, legend, protein models and residue tables |
+| `figure` | Figure-7.pdf and Figure-7.svg with the Logan sites in panel B; figure/proof with the PNG, legend, protein models and residue tables |
 | `supplement` | supplement/Tables, Extended-Data, Supplementary-Figures, Supplementary-Data and Verification |
 | `context` | Separate broad marker phylogeny for bin_32, with [additional dependencies](broad/README.md) |
 
-Use `bash scripts/13--methanoflorens.sh verify revision` to repeat the input checks. Set `JOBS` to change the number of table workers. The supplement includes eight workbooks, 24 worksheets, complete PDF and PNG copies, inline tables, Extended Data Figs. 1–11 and Supplementary Fig. 6.1. The source workbooks remain unchanged. The S8 correction and S19 replacement are documented in [the package note](package-note.txt).
+Use `bash scripts/13--methanoflorens.sh verify revision` to repeat the input checks. Set `JOBS` to change the number of table workers. The supplement includes the 13 workbooks for Supplementary Tables 1–32, complete PDF and PNG copies of the 26 worksheets of Tables 1–24, inline tables, Extended Data Figs. 1–11 and Supplementary Fig. 6.1. The [table revisions](revisions/README.md) rebuild S7, S9b, S18b and Tables 26, 27–30 and 32. Tables 25 and 31 have no script and are copied as submitted. The S8 correction and S19 replacement are documented in [the package note](package-note.txt).
 
 ## Scope
 
@@ -53,4 +53,4 @@ The check compares all rows, including duplicates, after parsing numeric cells a
 
 ## Packaging
 
-From the repository root, `bash analysis/.scripts/stage_release.sh COMMUNITY REVISION DESTINATION` creates a new directory with the two community archives, the five verified revision archives, the clock viewer and checksums. COMMUNITY contains data, results and manuscript/tables. REVISION contains the five pinned downloads. The script includes only the files in the manifest and performs no upload.
+From the repository root, `bash analysis/.scripts/stage_release.sh COMMUNITY REVISION DESTINATION` creates a new directory with the two community archives, the six verified revision archives, the clock viewer and checksums. COMMUNITY contains data, results and manuscript/tables. REVISION contains the six pinned downloads. The script includes only the files in the manifest and performs no upload.

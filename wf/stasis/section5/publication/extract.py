@@ -57,15 +57,19 @@ if __name__ == "__main__":
     import concurrent.futures
 
     items = []
-    for a, count in enumerate([7, 2, 2, 1, 4, 2, 1, 5], 1):
+    number = 0
+    # Tables 9 and 18 each have a second worksheet, S9b and S18b.
+    for a, count in enumerate([7, 3, 2, 1, 4, 3, 1, 5], 1):
         book = "corrected/sup_table_" + str(a) + ".xlsx"
         with zipfile.ZipFile(book) as z:
             sheets = E.fromstring(z.read("xl/workbook.xml")).find("{*}sheets")
             assert len(sheets) == count
             for j, tab in enumerate(sheets, 1):
-                index = len(items) + 1
-                assert tab.get("name").startswith(f"S{index} -")
-                items.append((book, a, j, f"S{index:02}"))
+                m = re.match(r"S(\d+)(b?) -", tab.get("name"))
+                number += not m[2]
+                assert int(m[1]) == number, tab.get("name")
+                items.append((book, a, j, f"S{number:02}{m[2]}"))
+    assert [k for *_, k in items] == sorted([f"S{i:02}" for i in range(1, 25)] + ["S09b", "S18b"])
     with concurrent.futures.ProcessPoolExecutor(7) as ex:
         for x in [ex.submit(extract, *v) for v in items]:
             x.result()

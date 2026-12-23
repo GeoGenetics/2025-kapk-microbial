@@ -6,6 +6,9 @@ rowB=vapply(tax$genome,function(g){
  stopifnot(length(j)==1);j
 },integer(1))
 stopifnot(length(unique(rowB))==11, sum(siteB$n_runs)==24,all(siteB$lat>=24 & siteB$lat<=90))
+# Logan runs from other samples shown in Supplementary Table 32 (made by logan_sites.py).
+loganB=rdA('logan-sites.tsv')
+stopifnot(sum(loganB$runs)==115,sum(loganB$samples)==101,nrow(loganB)==36)
 
 panelB=function(dx=0,dy=0){
  cx=737+dx;cy=236+dy;r=144;rad=pi/180
@@ -33,9 +36,11 @@ panelB=function(dx=0,dy=0){
    col=if(i>19)kcols[i-19] else getcol(i)
    lines(x,y,col=adjustcolor(col,alpha.f=if(i>19).78 else if(tax$region[i]=='Alaska').42 else .65),lwd=if(i>19).88 else .76)
  }
- # An outer ring identifies co-located Logan evidence without moving the coordinate.
+ # Logan sites, drawn before the MAG sites so these stay on top.
+ lg=proj(loganB$lon,loganB$lat)
+ circ(lg[,1],lg[,2],4,adjustcolor('#FAFAF8',.85),'#616864',.94)
+ # An outer ring marks MAG sites with Logan runs at the same coordinates.
  hits=siteB$n_runs>0
- circ(coords[hits,1],coords[hits,2],4,'#FAFAF8','#616864',.94)
  for(j in unique(rowB)){
    ix=which(rowB==j)[1]
    if(hits[j])circ(coords[j,1],coords[j,2],7.3,'#FAFAF8','#616864',.84)
@@ -43,11 +48,11 @@ panelB=function(dx=0,dy=0){
  }
  text(dx+578,dy+427,'B',col='black',adj=c(0,.5),cex=2,font=2)
  label=function(x,y,t)text(cx+x,cy+y,t,col='#242628',adj=c(.5,.5),cex=.84,font=2)
- label(10,95,'Tibetan Plateau')
+ label(19.9,95,'Tibetan Plateau')
  label(-35,52,'Chersky')
  label(-48,-31,'Alaska')
- label(41,-53,'Kap København')
- k=cc[20,];segments(k[1]+1.5,k[2]-7,cx+23,cy-43,col='#605F55',lwd=.75)
+ label(41,-58.2,'Kap København')
+ k=cc[20,];segments(k[1]+1.5,k[2]-7,cx+40,cy-45,col='#605F55',lwd=.75)
  circ(dx+628,dy+42,5,'#57663F','white',.65)
  text(dx+640,dy+42,'MAG site',adj=c(0,.5),cex=.84,col='#242628')
  circ(dx+734,dy+42,4,NA,'#616864',.94)

@@ -8,7 +8,7 @@ import fitz
 def collect(render, dest):
     dest.mkdir(exist_ok=True, parents=True)
     records = list(csv.DictReader((render / "Pages.tsv").open(), delimiter="\t"))
-    assert [r["Table"] for r in records] == ["S%02d" % i for i in range(1, 25)]
+    assert [r["Table"] for r in records] == sorted([f"S{i:02}" for i in range(1, 25)] + ["S09b", "S18b"])
     for rec in records:
         key = rec["Table"]
         path = render / key

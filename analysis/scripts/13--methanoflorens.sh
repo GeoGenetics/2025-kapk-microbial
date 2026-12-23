@@ -25,7 +25,7 @@ if [[ "$mode" == unpack ]]; then
 fi
 if [[ "$mode" == verify || "$mode" == unpack || "$mode" == all ]]; then
     (cd "$inputs"; sha256sum --quiet -c "$pub/analyses.sha256")
-    for pair in figure7:figure-inputs.sha256 marker-phylogeny:broad/inputs.sha256 supplement-inputs:supplement-inputs.sha256; do
+    for pair in figure7:figure-inputs.sha256 marker-phylogeny:broad/inputs.sha256 supplement-inputs:supplement-inputs.sha256 table-revisions:revisions/inputs.sha256; do
         (cd "$inputs/${pair%:*}"; cmp SHA256SUMS "$pub/${pair#*:}"; sha256sum --quiet -c SHA256SUMS)
     done
     python3 "$pub/check_inputs.py" "$inputs"
@@ -36,7 +36,7 @@ mkdir "$TMPDIR" "$MPLCONFIGDIR"
 analyses="$inputs/analyses"
 if [[ "$mode" == estimates || "$mode" == all ]]; then
     (cd "$inputs"; sha256sum --quiet -c "$pub/analyses.sha256")
-    python3 "$code/dating/replay.py" "$analyses" "$dest/Clock.tsv"
+    python3 "$code/dating/replay.py" "$analyses" "$dest/Clock.tsv" "$dest/Rate-probability.tsv"
     cmp "$inputs/expected/Clock.tsv" "$dest/Clock.tsv"
     python3 "$code/dating/topology.py" "$analyses"
     python3 "$code/esmc/replay.py" "$analyses/eco" "$dest/contrasts.tsv"
@@ -44,7 +44,8 @@ if [[ "$mode" == estimates || "$mode" == all ]]; then
     python3 "$code/hyphy/compare.py" "$analyses/HyPhy" "$analyses/eco/contrasts.tsv" "$dest/HyPhy-ESMC.tsv"
 fi
 if [[ "$mode" == figure || "$mode" == all ]]; then
-    bash "$pub/reconstruct.sh" "$inputs/figure7" "$dest/figure"
+    bash "$pub/reconstruct.sh" "$inputs/figure7" "$dest/figure" \
+        "$inputs/table-revisions/tables-20261222/sup_table_32.xlsx"
     fig="$dest/figure/proof"
     python3 "$pub/structure/verify_display.py" "$fig" "$dest/figure/structure/predictions" "$analyses/source.fa"
     python3 "$pub/palette/check_render.py" "$dest/figure" "$dest/Rendered-sites.tsv"
@@ -54,9 +55,16 @@ if [[ "$mode" == figure || "$mode" == all ]]; then
         cmp -s "$inputs/expected/$table.tsv" "$fig/$table.tsv" ||
             python3 "$pub/same_table.py" "$inputs/expected/$table.tsv" "$fig/$table.tsv"
     done
+    # The submitted PDF was converted from the SVG with rsvg-convert, which draws text
+    # slightly differently from R's cairo_pdf. Do the same here.
+    cp "$fig/Figure-7.svg" "$dest/Figure-7.svg"
+    rsvg-convert -f pdf -o "$dest/Figure-7.pdf" "$dest/Figure-7.svg"
 fi
 if [[ "$mode" == supplement || "$mode" == all ]]; then
-    bash "$pub/supplement.sh" "$inputs/supplement-inputs" "$dest/supplement" "$dest/render"
+    # Table 30 needs the rate probabilities from the clock chains.
+    test -s "$dest/Rate-probability.tsv" ||
+        python3 "$code/dating/replay.py" "$analyses" "$dest/Clock.tsv" "$dest/Rate-probability.tsv"
+    RATES="$dest/Rate-probability.tsv" bash "$pub/supplement.sh" "$inputs/supplement-inputs" "$dest/supplement" "$dest/render"
 fi
 if [[ "$mode" == context ]]; then
     bash "$pub/broad/bin32.sh" "$inputs/marker-phylogeny" "$dest/markers" "${JOBS:-6}"

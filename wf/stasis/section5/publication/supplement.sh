@@ -16,6 +16,25 @@ cd "$cache"
 python3 "$code/prepare.py"
 python3 "$code/../../../binning/check_catalogue.py" "$code/../../../binning/catalogue.tsv" corrected/sup_table_7.xlsx
 python3 "$code/inline.py"
+# Revise Tables 1, 2 and 6, add Tables 26, 27-30 and 32, and make Table 33 from the table-revisions archive.
+# Tables 25 and 31 are copied as archived final files.
+rev=$(realpath "$root/../table-revisions")
+(cd "$rev" && sha256sum --quiet -c SHA256SUMS)
+mkdir revised
+(cd revised && REVISIONS="$rev" WORKBOOKS="$cache/corrected" ANALYSIS="$code/../../../../analysis" \
+    python3 "$code/revisions/damage_logan.py" > log.txt &&
+    REVISIONS="$rev" WORKBOOKS="$cache/corrected" python3 "$code/revisions/check_workbooks.py" >> log.txt &&
+    python3 "$code/revisions/table30.py" "$RATES" tables/sup_tables_27-30.xlsx >> log.txt)
+cp revised/tables/sup_table_{1,2,6}.xlsx corrected/
+# Table 33 from the archived match-length results. The read and GTDB scans in
+# ../rna-length/run are not rerun here; the per-run hits they wrote are.
+cp -R "$rev/rna-length" rna
+(cd rna/match-length-20261223 && mv match_length.tsv archived.tsv &&
+    python3 "$code/../rna-length/run/summarize2.py" > summarize.log &&
+    cmp match_length.tsv archived.tsv &&
+    python3 "$code/../rna-length/table33.py" match_length.tsv targets.tsv gtdb.tsv \
+        "$cache/revised/tables/sup_table_33.xlsx" > table33.log)
+cp revised/tables/*.xlsx "$rev"/final/*.xlsx "$out/Tables/"
 # Build the panels from the same five inputs as the main figure workflow.
 (
     cd "$root/../figure7"
@@ -29,3 +48,7 @@ python3 "$code/tables.py" "$cache/rows" "$cache/render" --jobs "${JOBS:-6}"
 python3 "$code/collect.py"
 cp "$code/package-note.txt" "$out/README.txt"
 python3 "$code/check.py" "$out"
+# Last, give all workbooks one style. Data rows are copied unchanged; the
+# unformatted workbooks in Tables are the ones the checks above compare.
+python3 "$code/format_tables.py" "$out/Tables" "$out/Tables-formatted"
+test "$(ls "$out/Tables-formatted"/*.xlsx | wc -l)" -eq 14

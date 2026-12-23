@@ -32,7 +32,7 @@ if __name__ == "__main__":
     out = Path(sys.argv[1]).resolve()
     pages = out / "Tables/Pages"
     entries = list(csv.DictReader((pages / "Pages.tsv").open(), delimiter="\t"))
-    assert [r["Table"] for r in entries] == [f"S{i:02}" for i in range(1, 25)]
+    assert [r["Table"] for r in entries] == sorted([f"S{i:02}" for i in range(1, 25)] + ["S09b", "S18b"])
     with ThreadPoolExecutor(5) as pool:
         counts = list(pool.map(check_sheet, entries))
     total, number = map(sum, zip(*counts))
@@ -47,7 +47,7 @@ if __name__ == "__main__":
             im.verify()
     assert len(list((out / "Extended-Data").glob("*.png"))) == 11
     assert len(list((out / "Tables/Inline").glob("*.png"))) == 4
-    assert len(list((out / "Tables").glob("*.xlsx"))) == 8
+    assert len(list((out / "Tables").glob("*.xlsx"))) == 14
     for f in out.rglob("*.xlsx"):
         with zipfile.ZipFile(f) as z:
             assert z.testzip() is None

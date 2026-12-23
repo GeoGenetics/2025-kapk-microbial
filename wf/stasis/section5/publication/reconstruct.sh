@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Rebuild from a read-only input directory into a new workspace.
+# Usage: reconstruct.sh figure7-inputs workspace sup_table_32.xlsx
 set -euo pipefail
 code=$(cd "$(dirname "$0")" && pwd)
 inputs=$(realpath "$1")
@@ -13,6 +14,8 @@ cp -R "$inputs"/{structure,plot,toolik} "$work/"
 cp "$code"/structure/*.py "$work/structure/"
 cp "$code"/plot/* "$work/plot/"
 cp "$code"/toolik.py "$work/toolik/"
+# Fig. 7B shows the Logan runs marked in Supplementary Table 32.
+python3 "$code/plot/logan_sites.py" "$3" "$work/plot/logan-sites.tsv"
 python3 "$code/../../../binning/update_quality.py" "$inputs/plot/panel-A-tips.tsv" "$work/plot/panel-A-tips.tsv"
 cd "$work/toolik"
 python3 toolik.py

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Stage the two community archives and the five revision archives in a new directory.
+# Stage the two community archives and the six revision archives in a new directory.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 publication="$here/../../wf/stasis/section5/publication"
 community=$(realpath "${1:?Community data, results and manuscript/tables directory required}")
-revision=$(realpath "${2:?Directory containing the five revision archives required}")
+revision=$(realpath "${2:?Directory containing the six revision archives required}")
 mkdir "${3:?New destination required}"
 out=$(realpath "$3")
 (cd "$revision"; sha256sum --quiet -c "$publication/archives.sha256")
