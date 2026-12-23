@@ -18,15 +18,15 @@ clean_vec <- function(x, refactor = FALSE) {
     x_is_factor <- is.factor(x)
     old_names <- as.character(x)
 
-    new_names <- old_names |>
-        gsub("'", "", .) |>
-        gsub("\"", "", .) |>
-        gsub("%", "percent", .) |>
-        gsub("^[ ]+", "", .) |>
-        make.names(.) |>
-        gsub("[.]+", "_", .) |>
-        gsub("[_]+", "_", .) |>
-        tolower(.) |>
+    new_names <- old_names %>%
+        gsub("'", "", .) %>%
+        gsub("\"", "", .) %>%
+        gsub("%", "percent", .) %>%
+        gsub("^[ ]+", "", .) %>%
+        make.names(.) %>%
+        gsub("[.]+", "_", .) %>%
+        gsub("[_]+", "_", .) %>%
+        tolower(.) %>%
         gsub("_$", "", .)
 
     if (x_is_factor && refactor) factor(new_names) else new_names
