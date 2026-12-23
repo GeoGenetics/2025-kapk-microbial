@@ -54,7 +54,8 @@ def wrap(txt, limit):
 
 def layout(rows, key):
     title = rows.pop(0)[1][0]
-    note = rows.pop(0)[1][0] if key == "S19" else ""
+    # S19, S09b and S18b have a description row between the title and the header.
+    note = rows.pop(0)[1][0] if key in ("S19", "S09b", "S18b") else ""
     labels = rows.pop(0)[1]
     numeric = [True] * len(labels)
     widths = [max(43, min(103, width(l) + 12)) for l in labels]
