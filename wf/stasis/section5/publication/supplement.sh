@@ -18,7 +18,7 @@ python3 "$code/../../../binning/check_catalogue.py" "$code/../../../binning/cata
 python3 "$code/inline.py"
 # Build the panels from the same five inputs as the main figure workflow.
 (
-    cd "$root/../frozen"
+    cd "$root/../figure7"
     grep '  toolik/' "$code/figure-inputs.sha256" | sha256sum --quiet -c -
     cp -R toolik "$cache/toolik"
 )
