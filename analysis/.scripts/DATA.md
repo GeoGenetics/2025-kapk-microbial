@@ -15,7 +15,7 @@ If you only want to look at the *Methanoflorens* dating results, open [clock-vie
 | pangenome.tar.gz | The 21 genomes in the *Methanoflorens* pangenome and the anvi’o graph engine used to build it | 9 MB |
 | marker-phylogeny.tar.gz | Genomes, marker HMMs and metadata for the broad archaeal marker phylogeny | 51 MB |
 | supplement-inputs.tar.gz | Source workbooks, table cells, Extended Data and contig damage used to build the supplementary material | 71 MB |
-| table-revisions.tar.gz | Inputs for the revised Supplementary Tables 1, 2, 6, 26–30 and 32, and Tables 25 and 31 as submitted | 0.7 MB |
+| table-revisions.tar.gz | Inputs for the revised Supplementary Tables 1, 2, 6, 26–30 and 32, the match-length results behind Table 33, and Tables 25 and 31 as submitted | 0.9 MB |
 | community.sha256 | Checksums of every file inside the two community archives | |
 | SHA256SUMS | Checksums of all files in this folder | |
 

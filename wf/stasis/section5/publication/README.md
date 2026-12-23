@@ -23,12 +23,12 @@ The first command verifies the six revision archives against checksums in this r
 
 | Step | Output relative to destination |
 |------|--------------------------------|
-| `estimates` | Clock.tsv, contrasts.tsv, length-check.tsv and HyPhy-ESMC.tsv |
+| `estimates` | Clock.tsv, Rate-probability.tsv, contrasts.tsv, length-check.tsv and HyPhy-ESMC.tsv |
 | `figure` | Figure-7.pdf and Figure-7.svg with the Logan sites in panel B; figure/proof with the PNG, legend, protein models and residue tables |
-| `supplement` | supplement/Tables, Extended-Data, Supplementary-Figures, Supplementary-Data and Verification |
+| `supplement` | supplement/Tables, Tables-formatted, Extended-Data, Supplementary-Figures, Supplementary-Data and Verification |
 | `context` | Separate broad marker phylogeny for bin_32, with [additional dependencies](broad/README.md) |
 
-Use `bash scripts/13--methanoflorens.sh verify revision` to repeat the input checks. Set `JOBS` to change the number of table workers. The supplement includes the 13 workbooks for Supplementary Tables 1–32, complete PDF and PNG copies of the 26 worksheets of Tables 1–24, inline tables, Extended Data Figs. 1–11 and Supplementary Fig. 6.1. The [table revisions](revisions/README.md) rebuild S7, S9b, S18b and Tables 26, 27–30 and 32. Tables 25 and 31 have no script and are copied as submitted. The S8 correction and S19 replacement are documented in [the package note](package-note.txt).
+Use `bash scripts/13--methanoflorens.sh verify revision` to repeat the input checks. Set `JOBS` to change the number of table workers. The supplement includes the 14 workbooks for Supplementary Tables 1–33, complete PDF and PNG copies of the 26 worksheets of Tables 1–24, inline tables, Extended Data Figs. 1–11 and Supplementary Fig. 6.1. `Tables` holds the workbooks the checks compare, and `Tables-formatted` the same workbooks in the shared style of the submission. [How each table and figure is made](revisions/README.md) says which are built from data, which are archived tables revised by a script, and which are final files only (Tables 25 and 31, and Figs. 1–6). The S8 correction and S19 replacement are documented in [the package note](package-note.txt).
 
 ## Scope
 
