@@ -38,7 +38,7 @@ def newsheet(n):
   if n in SHEET: return SHEET[n]
   m=re.match(r'(26[a-g]) (.*)',n); return f'S{m[1]} - {m[2]}' if m else n
 # Titles of the April 2026 submission, kept word for word where the table still shows the same thing
-SUBMITTED={'6':'Taxonomic profiling and damage estimates for the re-extract','8':'Metadata for the sources used for the metaSourceTracker analysis',
+SUBMITTED={'6':'Taxonomic profiling and damage estimates for the re-extracted samples','8':'Metadata for the sources used for the metaSourceTracker analysis',
  '9':'Source proportion in the sinks of our study','11':'Composition and damage estimates for the MAGs recruited in this study from the Woodcroft et al. 2018',
  '18':'IMGVR annotation of the viral references','20':'Benchmark of several Bowtie2 search parameters.'}
 def title(sheet,t):
@@ -173,6 +173,8 @@ def run(p,q):
         for a in names.values(): wb=wb.replace(f'name="{escape(a)}"',f'name="{escape(newsheet(a))}"').replace(f"'{a}'!",f"'{newsheet(a)}'!")
         wb=re.sub(r'<definedName name="_xlnm\._FilterDatabase"[^>]*>\'S1(?:7|8a) - [^<]*</definedName>','',wb)
         b=wb.encode()
+      b=b.replace(b'collected on 0.2&#65533;m filters',b'collected on 0.2&#181;m filters')  # broken character in Table S8
+      b=b.replace(b'Borrell2022',b'Borrel2022')  # Tables S13 and S14 misspelled the class named in Table S12
       o.writestr(n,b)
   if src!=p: os.remove(src)
 

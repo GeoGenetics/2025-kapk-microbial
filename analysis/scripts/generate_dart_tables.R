@@ -38,7 +38,9 @@ build_kegg_sample <- function(sample_dir) {
     anvio_mod <- anvio[, .(
         module,
         module_name    = module_name,
-        module_class   = module_class,
+        # The module file used by the DART runs spells the class Borrell2022;
+        # Table S12 and Borrel et al. use Borrel2022.
+        module_class   = sub("^Borrell2022$", "Borrel2022", module_class),
         module_category    = module_category,
         module_subcategory = module_subcategory,
         stepwise_completeness = stepwise_module_completeness,

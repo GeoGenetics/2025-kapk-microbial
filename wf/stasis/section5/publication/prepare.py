@@ -38,6 +38,21 @@ for line in Path(__file__).with_name("workbook.sha256").read_text().splitlines()
         assert "0.2µm filters" in book.worksheets[0]["M523"].value
         book.close()
         continue
+    if f == "sup_table_5.xlsx":
+        # S13 and S14. The DART runs read a module file whose class field says
+        # Borrell2022; Table S12 and the paper (Borrel et al.) spell it Borrel2022.
+        bad, good = b"Borrell2022", b"Borrel2022"
+        counts = {"xl/worksheets/sheet1.xml": 22, "xl/worksheets/sheet2.xml": 21}
+        with zipfile.ZipFile(src) as z, zipfile.ZipFile(dst, "w") as new:
+            for info in z.infolist():
+                dat = z.read(info)
+                assert dat.count(bad) == counts.get(info.filename, 0)
+                new.writestr(info, dat.replace(bad, good))
+        with zipfile.ZipFile(src) as z, zipfile.ZipFile(dst) as y:
+            assert z.namelist() == y.namelist()
+            for n in z.namelist():
+                assert y.read(n) == z.read(n).replace(bad, good)
+        continue
     if f != "sup_table_7.xlsx":
         shutil.copy2(src, dst)
         assert sha(dst) == expected
@@ -57,4 +72,4 @@ for line in Path(__file__).with_name("workbook.sha256").read_text().splitlines()
     assert sum(r[4] >= 90 and r[5] < 5 for r in rows) == 41
 for f in dest.glob("*.xlsx"):
     shutil.copy2(f, Path(os.environ["out"]) / "Tables" / f.name)
-print("Verified 8 workbook copies, S8 M523 and regenerated S19. Sources unchanged.")
+print("Verified 8 workbook copies, S8 M523, the S13 and S14 class name and regenerated S19. Sources unchanged.")
