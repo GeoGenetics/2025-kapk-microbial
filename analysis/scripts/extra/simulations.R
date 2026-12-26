@@ -624,16 +624,16 @@ sim_data_dmg_bf_std |>
     facet_grid(breadth_filter ~ id)
 
 
-# Let's calculate the MDAE
+# Let's calculate the mean absolute error (MAE)
 sim_data_dmg_bf_std |>
     inner_join(baseline_dmg_data |> select(label, reference, damage, N_reads) |> rename(damage_base = damage)) |>
     group_by(k, id, label, breadth_filter) |>
     summarise(
-        mdae = Metrics::mae(damage_base, damage_sim_std)
+        mae = Metrics::mae(damage_base, damage_sim_std)
     ) |>
     ungroup() |>
     mutate(k = fct_relevel(k, c("k50", "k100", "k250", "k500", "k1000"))) |>
-    ggplot(aes(x = id, y = mdae, fill = k)) +
+    ggplot(aes(x = id, y = mae, fill = k)) +
     geom_violin(position = position_dodge(width = 0.8), alpha = 0.5) +
     geom_boxplot(position = position_dodge(width = 0.8), outlier.size = 0.5, width = .2) +
     # geom_jitter(position = position_dodge(), shape = 21, color = "black") +
@@ -644,7 +644,7 @@ sim_data_dmg_bf_std |>
         legend.title = element_blank(),
     ) +
     xlab("%ANI filtering") +
-    ylab("Median Absolute Error") +
+    ylab("Mean absolute error") +
     facet_grid(breadth_filter ~ .) +
     scale_fill_manual(values = k_colors)
 ggsave("./manuscript/figures/simulations-damage-mdae.pdf", width = 12, height = 6)
@@ -653,15 +653,15 @@ sim_data_dmg_bf_std |>
     inner_join(baseline_dmg_data |> select(label, reference, damage, N_reads) |> rename(damage_base = damage)) |>
     group_by(k, id, label, breadth_filter) |>
     summarise(
-        mdae = Metrics::mae(damage_base, damage_sim_std)
+        mae = Metrics::mae(damage_base, damage_sim_std)
     ) |>
     ungroup() |>
     group_by(k, id, breadth_filter) |>
     summarize(
-        mean = mean(mdae),
-        sd = sd(mdae),
+        mean = mean(mae),
+        sd = sd(mae),
         n = n(),
-        median = median(mdae),
+        median = median(mae),
     ) |>
     write_tsv("./manuscript/tables/simulations-damage-mdae.tsv")
 
@@ -812,16 +812,16 @@ sim_data_dmg_bf_std_sp |>
 
 # The simulated damaged estimates are slightly lower than the baseline damage estimates
 
-# Let's calculate the MDAE
+# Let's calculate the mean absolute error (MAE)
 sim_data_dmg_bf_std_sp |>
     inner_join(baseline_dmg_data_sp |> select(label, species, damage_base)) |>
     group_by(k, id, label, breadth_filter) |>
     summarise(
-        mdae = Metrics::mae(damage_base, damage_sim_std)
+        mae = Metrics::mae(damage_base, damage_sim_std)
     ) |>
     ungroup() |>
     mutate(k = fct_relevel(k, c("k50", "k100", "k250", "k500", "k1000"))) |>
-    ggplot(aes(x = id, y = mdae, fill = k)) +
+    ggplot(aes(x = id, y = mae, fill = k)) +
     geom_violin(position = position_dodge(width = 0.9), alpha = 0.5) +
     geom_boxplot(position = position_dodge(width = 0.9), outlier.size = 0.5, width = .2) +
     # geom_jitter(position = position_dodge(), shape = 21, color = "black") +
@@ -832,7 +832,7 @@ sim_data_dmg_bf_std_sp |>
         legend.title = element_blank(),
     ) +
     xlab("%ANI filtering") +
-    ylab("Median Absolute Error") +
+    ylab("Mean absolute error") +
     facet_grid(breadth_filter ~ .)
 
 # As before the estimates are slightly different, but not too much
