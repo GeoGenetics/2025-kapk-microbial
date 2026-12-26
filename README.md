@@ -1,84 +1,64 @@
-# Kap København 2-million-year-old microbial communities
+# Kap København microbial communities
 
-Code and workflows for Fernandez-Guerra et al., the ancient metagenomics of the Kap København Formation in North Greenland. With the [analysis files](https://files.paleogenomics.eu/2025-kapk-microbial-v4/), they rebuild the community analyses, Fig. 7, Extended Data Figs. 10–11 and the supplementary tables.
+Analysis code for Fernandez-Guerra et al., *Two-million-year-old microbial communities from the Kap København Formation in North Greenland*.
 
-## Repository layout
+- **Browse the results:** [kapk.paleogenomics.eu](https://kapk.paleogenomics.eu)
+- **Download the data:** [analysis files](https://files.paleogenomics.eu/2025-kapk-microbial-v4/) (about 2 GB, [contents](analysis/.scripts/DATA.md))
+- **Raw reads:** European Nucleotide Archive, [PRJEB55522](https://www.ebi.ac.uk/ena/browser/view/PRJEB55522). The [re-extraction reads](https://doi.org/n59w) and the [taxonomic database](https://doi.org/n6ks) are on ERDA.
 
-```
-.
-├── analysis/
-│   ├── scripts/          # Community analyses and figure scripts (01–13)
-│   │   └── extra/        # Simulations, benchmarks and SourceTracker curation
-│   ├── libs/             # Shared R helper functions
-│   └── .scripts/         # Release packaging (stage_release.sh) and the download README
-└── wf/
-    ├── analysis/
-    │   ├── function/     # DART gene prediction and functional profiling (KEGG, CAZy)
-    │   └── taxonomy/     # Taxonomic profiling and metaDMG damage authentication
-    ├── binning/          # MAG quality (CheckM2, GUNC, GTDB-Tk)
-    └── stasis/           # Methanoflorens genomes, clock dating and Fig. 7
-```
+## Where to find each analysis
 
-## Data
+Scripts are in `analysis/scripts/` unless a path is given.
 
-Download the [analysis files](https://files.paleogenomics.eu/2025-kapk-microbial-v4/) into one directory. The [download README](analysis/.scripts/DATA.md) says what each archive contains. The [re-extraction reads](https://doi.org/n59w) and the [taxonomic database](https://doi.org/n6ks) are archived separately on ERDA.
+| Paper | Analysis | Code |
+|---|---|---|
+| Fig. 2 | Damaged and non-damaged taxa | `02--prepare-taxonomic-data.R`, `04--taxonomic-profiling.R` |
+| Fig. 3 | Comparison with modern environments | `05--sourcetracker.R`, `06--taxonomic-mag-distribution.R` |
+| Fig. 4B | Lipid biomarkers | `09--biomarkers.R` |
+| Fig. 5 | Viruses | `08--virome-figures.R` |
+| Fig. 6 | Carbon metabolism | `07--agp-functional.R`, `rerender_heatmap.R` |
+| Fig. 7, Extended Data Fig. 10 | *Methanoflorens* genomes and molecular clocks | `13--methanoflorens.sh`, [`wf/stasis/`](wf/stasis/README.md) |
+| Extended Data Fig. 3 | Extraction and library controls | `01--control-analysis.R` |
+| Extended Data Fig. 4 | Damage threshold | `03--dmg-threshold-selection.R` |
+| Extended Data Fig. 5 | Re-extractions | `11--reextractions.R` |
+| Extended Data Figs. 6–9 | Tests on synthetic metagenomes | `extra/` |
+| Supplementary Tables | Source tables | `12--summary-tables.R`, `generate_dart_tables.R`, `generate_mag_table.R` |
 
-Start with a clean checkout and set `DATA` to the absolute path of the download directory:
+The scripts draw the panels of Figs. 1–6; the final figures were assembled in Affinity Designer.
+
+The steps before these scripts are in `wf/`:
+
+| Folder | What it does | Runs with |
+|---|---|---|
+| [`wf/analysis/taxonomy/`](wf/analysis/taxonomy/README.md) | Read processing, mapping, filtering and DNA damage | Snakemake |
+| [`wf/analysis/function/`](wf/analysis/function/README.md) | Gene prediction and searches against KEGG and CAZy | Snakemake |
+| [`wf/binning/`](wf/binning/README.md) | Quality of the genome bins | Python, CheckM2 |
+| [`wf/stasis/`](wf/stasis/README.md) | Genome polishing, comparisons, pangenome and dating | Nextflow, Python, R |
+
+## Reproduce Fig. 7 and the supplementary tables
+
+Download the analysis files into one folder, set `DATA` to its full path and run:
 
 ```bash
-cd analysis
+git clone https://github.com/GeoGenetics/2025-kapk-microbial.git
+cd 2025-kapk-microbial/analysis
 (cd "$DATA" && sha256sum -c - && sha256sum -c SHA256SUMS) < .scripts/v4.sha256
-tar -xzf "$DATA/community-data.tar.gz"
-tar -xzf "$DATA/community-results.tar.gz"
-sha256sum --quiet -c "$DATA/community.sha256"
 bash scripts/13--methanoflorens.sh unpack "$DATA" revision
+bash scripts/13--methanoflorens.sh all revision paper
 ```
 
-## Analysis scripts
+The results are written to `paper/`. This starts from the stored BEAST2 chains and does not rerun BEAST2. The [publication README](wf/stasis/section5/publication/README.md) lists the software and disk space you need.
 
-Run these from `analysis/`, in order:
+For the community analyses (scripts 01–12), follow the [analysis README](analysis/README.md).
 
-| Script | What it does |
-|--------|--------------|
-| `01--control-analysis.R` | Checks the extraction and library controls |
-| `02--prepare-taxonomic-data.R` | Prepares the taxonomic profiles |
-| `03--dmg-threshold-selection.R` | Chooses the damage threshold |
-| `04--taxonomic-profiling.R` | Taxonomic profiles of the communities |
-| `05--sourcetracker.R` | Source tracking |
-| `06--taxonomic-mag-distribution.R` | Distribution of the MAGs across samples |
-| `07--agp-functional.R` | Functional profiles from DART (KEGG, CAZy) |
-| `08--virome-figures.R` | Viral community |
-| `09--biomarkers.R` | Lipid biomarkers |
-| `10--briggs.R` | Damage patterns (Briggs model) |
-| `11--reextractions.R` | Comparison with the re-extractions |
-| `12--summary-tables.R` | Source tables for Supplementary Tables 1–11 and 20–24 |
-| `13--methanoflorens.sh` | Methanoflorens comparisons, clock estimates, Fig. 7 and the supplementary material |
-| `generate_dart_tables.R` | DART supplementary tables |
-| `generate_mag_table.R` | MAG quality table (Supplementary Table 19) |
-| `rerender_heatmap.R` | Functional heatmap |
+## Software
 
-[analysis/README.md](analysis/README.md) explains how to rebuild everything and how to compare the result with the published workbooks.
-
-## Workflows
-
-The community workflows use Snakemake and conda. The genome and pangenome workflows use Nextflow DSL2. Set the input, database and software paths in each configuration before running.
-
-- **Taxonomic profiling** (`wf/analysis/taxonomy/`): read preprocessing, mapping to the taxonomic database, filtering with filterBAM and damage authentication with metaDMG.
-- **Functional profiling** (`wf/analysis/function/`): gene prediction on ancient reads with [DART](https://github.com/genomewalker/dart), MMseqs2 searches against KEGG and CAZy, damage annotation and per-sample summaries.
-- **MAG quality** (`wf/binning/`): the [bin catalogue](wf/binning/README.md) checks all 53 bins from 119_50 and 132 from the pooled long-unmerged assembly, then joins the CheckM2 estimates and AMBER damage measurements by run and bin.
-- **Methanoflorens** (`wf/stasis/`): the [genome comparisons](wf/stasis/README.md) compare the original and long-extraction genomes with modern relatives. The [publication scripts](wf/stasis/section5/publication/README.md) rebuild the figures and tables from the archived inputs.
-
-## Requirements
-
-- R 4.2 with tidyverse, phyloseq, ape, ggtree, openxlsx and the other packages loaded in the scripts
-- Snakemake 7 or later, with conda or mamba
-- [DART](https://github.com/genomewalker/dart) v1.0.5 and [AMBER](https://github.com/genomewalker/amber) v1.1.0
-- For Fig. 7 and the supplementary material: Python 3.12, PyMOL 3.1 and R 4.2.2 with Cairo (see the [publication README](wf/stasis/section5/publication/README.md))
+- [DART](https://github.com/genomewalker/dart) v1.0.5: gene prediction in damaged reads
+- [AMBER](https://github.com/genomewalker/amber) v1.1.0: binning of ancient genomes
+- R 4.2, Python 3.12 and Snakemake 7 or later
 
 ## Citation
 
-Fernandez-Guerra et al. bioRxiv (2023). https://doi.org/10.1101/2023.06.10.544454
+Fernandez-Guerra, A. et al. bioRxiv (2023). https://doi.org/10.1101/2023.06.10.544454
 
-## Contact
-
-Please open an issue in this repository.
+Questions and problems: [open an issue](https://github.com/GeoGenetics/2025-kapk-microbial/issues).

@@ -1,6 +1,6 @@
-# R Analysis Scripts
+# Analysis scripts
 
-R scripts for Fernandez-Guerra et al. 2025. Run from the `analysis/` directory.
+Run all scripts from this folder (`analysis/`). The [main README](../README.md) shows which figure each script belongs to.
 
 ## Data
 
