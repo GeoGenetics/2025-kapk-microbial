@@ -137,7 +137,7 @@ false_negatives <- pbmcapply::pbmclapply(seq_len(nrow(sim_data_combinations)),
         wf <- data$wf
         breadth_filter <- data$breadth_filter
         s <- sim_data |>
-            filter(k == k, id == id, wf == wf, breadth >= breadth_filter) |>
+            filter(k == .env$k, id == .env$id, wf == .env$wf, breadth >= .env$breadth_filter) |>
             select(label, species) |>
             distinct()
         baseline_data_species |>
@@ -165,9 +165,10 @@ false_negatives <- bind_rows(false_negatives) |>
 detection_stats <- true_positives |>
     group_by(k, wf, id, breadth_filter, label) |>
     count(name = "true_positives") |>
-    inner_join(false_positives |>
+    left_join(false_positives |>
         group_by(k, wf, id, breadth_filter, label) |>
         count(name = "false_positives")) |>
+    replace_na(list(false_positives = 0)) |>
     inner_join(false_negatives) |>
     mutate(
         precision = true_positives / (true_positives + false_positives),

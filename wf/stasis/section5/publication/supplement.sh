@@ -35,7 +35,8 @@ cp -R "$rev/rna-length" rna
     python3 "$code/../rna-length/table33.py" match_length.tsv targets.tsv gtdb.tsv \
         "$cache/revised/tables/sup_table_33.xlsx" > table33.log)
 cp revised/tables/*.xlsx "$rev"/final/*.xlsx "$out/Tables/"
-python3 "$code/revisions/table8_metrics.py" "$out/Tables/sup_table_8.xlsx" >> revised/log.txt
+python3 "$code/revisions/table8_metrics.py" "$out/Tables/sup_table_8.xlsx" \
+    "$code/../../../../analysis/source-data/synthetic-detection.tsv" >> revised/log.txt
 # Build the panels from the same five inputs as the main figure workflow.
 (
     cd "$root/../figure7"
