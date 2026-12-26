@@ -250,10 +250,30 @@ if "get_dmg_reads" in config and config["get_dmg_reads"] is True:
     ),
 
 
+# DART (agp) gene prediction on the dereplicated reads, protein search against
+# KEGG, dbCAN and viral proteins, damage annotation per protein, and anvi'o
+# module estimates for all and for damaged KEGG hits.
+dart_targets = expand(
+    [
+        config["rdir"] + "/agp-predict/{smp}.faa",
+        config["rdir"] + "/agp-kegg-damage/{smp}.protein_damage.tsv",
+        config["rdir"] + "/agp-dbcan-damage/{smp}.protein_damage.tsv",
+        config["rdir"] + "/agp-viral-damage/{smp}.protein_damage.tsv",
+        config["rdir"] + "/agp-kegg-anvio/{smp}_modules.txt",
+        config["rdir"] + "/agp-kegg-anvio-damaged/{smp}_modules.txt",
+    ],
+    smp=sample_label_read,
+)
+
+
+rule dart:
+    input:
+        dart_targets,
 
 
 rule all:
     input:
+        dart_targets,
         done_dmg_reads,
         done_dmg_reads_derep,
         done_kegg_reads_damaged_out_mm,
@@ -392,3 +412,7 @@ include: "rules/mmseqs-profile-dbcan-reads-xfilter.smk"
 include: "rules/mmseqs-profile-dbcan-reads-summary.smk"
 include: "rules/mmseqs-profile-dbcan-reads-damaged.smk"
 include: "rules/mmseqs-profile-dbcan-reads-damaged-summary.smk"
+include: "rules/agp-predict.smk"
+include: "rules/agp-mmseqs-search.smk"
+include: "rules/agp-damage-annotate.smk"
+include: "rules/agp-anvio.smk"

@@ -12,8 +12,6 @@ rule agp_predict:
         rdir=config["rdir"] + "/agp-predict",
         wdir=config["wdir"],
         domain=config.get("agp_domain", "gtdb"),
-    conda:
-        "../envs/agp.yaml"
     log:
         config["rdir"] + "/logs/agp-predict/{smp}.agp-predict.log",
     benchmark:

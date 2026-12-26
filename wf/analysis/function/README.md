@@ -1,6 +1,6 @@
 # Functional profiling
 
-Snakemake workflow that searches the reads against KEGG and CAZy (dbCAN) with MMseqs2 and summarises the hits by gene and pathway.
+Snakemake workflow that predicts genes in the reads with DART, searches them against KEGG, CAZy (dbCAN) and viral proteins, scores DNA damage per protein, and summarises the hits by gene and pathway. It also runs the earlier read-based MMseqs2 profiles.
 
 ## Run
 
@@ -12,6 +12,10 @@ Snakemake workflow that searches the reads against KEGG and CAZy (dbCAN) with MM
 snakemake --configfile config/config.yaml --use-conda -j 32
 ```
 
+To run only the DART steps, add `dart` at the end of the command.
+
+`agp_bin` must point to the DART binary, and `vtml20_matrix` to the VTML20 matrix used for the protein search. The profiles of damaged reads (`*-damaged*` rules) read the damaged reads written by the taxonomy workflow (`read-dmg-rank/`); without them, set `get_dmg_reads: False`.
+
 ## Steps
 
 | Step | Rules in `rules/` |
@@ -20,8 +24,6 @@ snakemake --configfile config/config.yaml --use-conda -j 32
 | Search KEGG, filter the hits and estimate modules with anvi'o | `mmseqs-profile-kegg-reads*` |
 | Search dbCAN and filter the hits | `mmseqs-profile-dbcan-reads*` |
 | Repeat both searches with damaged reads only | `*-damaged*` |
-| Predict genes with DART, search them and add damage | `agp-*` |
+| Predict genes with DART, search them, score damage and estimate modules | `agp-*` |
 
-The `agp-*` rules hold the DART steps used in the paper. The `Snakefile` does not include them, so the command above does not run them.
-
-The conda environments are in `envs/`. KEGG and dbCAN are not included.
+The conda environments are in `envs/`. DART, KEGG, dbCAN and the viral protein database are not included.

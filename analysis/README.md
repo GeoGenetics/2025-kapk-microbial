@@ -36,12 +36,13 @@ bash scripts/13--methanoflorens.sh unpack "$DATA" revision
 | `generate_dart_tables.R` | DART supplementary tables |
 | `generate_mag_table.R` | Supplementary Table 19 for the two AMBER runs |
 | `rerender_heatmap.R` | Functional heatmap figure |
+| `figures.R` | Draws Figs. 2, 3, 4B, 5 and 6 and Extended Data Figs. 3–9 into `figures/` |
 
 Auxiliary scripts (simulations, benchmarks, sourcetracker curation) are in `scripts/extra/`.
 
 ## Reproduce the revision
 
-Run `bash scripts/13--methanoflorens.sh all revision paper` for the [publication outputs](../wf/stasis/section5/publication/README.md). Use a new output directory. Scripts 01–12 use the community archives. Several write intermediates under `results/`, so work on a fresh extraction. Create a writable temporary directory and set `TMPDIR` before starting R.
+Run `Rscript scripts/figures.R` to draw the figures (see the [main README](../README.md#reproduce-the-figures)). Run `bash scripts/13--methanoflorens.sh all revision paper` for the [publication outputs](../wf/stasis/section5/publication/README.md). Use a new output directory. Scripts 01–12 use the community archives. Several write intermediates under `results/`, so work on a fresh extraction. Create a writable temporary directory and set `TMPDIR` before starting R.
 
 The R table scripts write analysis tables under `results/tables/`. Script 12 produces workbooks 1–3 and 8. Run `generate_dart_tables.R` for workbooks 5–6 and `generate_mag_table.R` for workbook 7. The custom KEGG definitions in workbook 4 are supplied. The publication step reads the archived editorial workbooks separately and corrects S8 and regenerates S19 from the [two runs](../wf/binning/README.md).
 

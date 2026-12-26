@@ -37,6 +37,40 @@ read_minlen: 30
 derep_reads: True
 derep_parms: "--strand both --sizeout --fastaout -"
 
+# Settings below are the values used for the read-based KEGG/dbCAN profiles
+# (read renaming, read extension with tadpole, x-filter and damaged-read selection).
+rename_bin: rename.sh
+rename_parms: "addunderscore=f overwrite=t"
+read_rename_threads: 16
+
+extend_reads: True
+tadpole_bin: tadpole.sh
+loglog_bin: loglog.sh
+read_extension_threads: 8
+loglog_bits: 16
+loglog_hashes: 3
+loglog_table_cap: 0.5
+loglog_memory: "300G"
+loglog_seed: 1234
+tadpole_mode: "extend"
+tadpole_length: 100
+tadpole_memory: "300G"
+tadpole_k: 17
+trimends: 9
+prefilter: 0
+maxmem: "214748364800"
+ibb: f
+ecc: t
+ecco: f
+conservative: t
+
+xfilter_bin: xFilter
+xfilter_parms: "-n 25 -b 20 -e 1e-5 --breadth-expected-ratio 0 -f depth_evenness --depth-evenness 1"
+
+get_dmg_reads: True
+dread_bin: dReads
+dread_filter: '{ "Bayesian_D_max": 0.1, "Bayesian_z": 2.5 }'
+
 ###############################################################################
 # AGP settings
 ###############################################################################
@@ -94,7 +128,7 @@ dbcan_annotation_source: "dbCAN"
 viral_db: "/path/to/db/viral/viral_proteins"
 
 ###############################################################################
-# Legacy MMseqs2 parameters (for nucleotide-based search, not used with AGP)
+# MMseqs2 parameters for the read-based (nucleotide) KEGG and dbCAN profiles
 ###############################################################################
 mmseqs_kegg_parms: "--comp-bias-corr 0 --mask 0 -e 1e-5 --exact-kmer-matching 1 --sub-mat PAM30.out -s 3 -k 6 --spaced-kmer-mode 1 --spaced-kmer-pattern 11011101 --min-length 15 --format-mode 2 -c 0.8 --cov-mode 2 --min-seq-id 0.6"
 mmseqs_dbcan_parms: "--comp-bias-corr 0 --mask 0 -e 1e-5 --exact-kmer-matching 1 --sub-mat PAM30.out -s 3 -k 6 --spaced-kmer-mode 1 --spaced-kmer-pattern 11011101 --min-length 15 --format-mode 2 -c 0.8 --cov-mode 2 --min-seq-id 0.6"
