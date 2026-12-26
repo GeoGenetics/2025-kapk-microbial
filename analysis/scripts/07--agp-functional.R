@@ -1049,7 +1049,8 @@ main <- function(
     cazy_dir     = "./results/functional_agp/cazy",
     cdata_path   = "./data/cdata/KapK-cdata-manuscript-20221211.tsv",
     nobloom_path = "./data/cdata/KapK-cdata-manuscript-20221211-labels-nobloom.tsv",
-    output_dir   = "./results/functional_agp"
+    output_dir   = "./results/functional_agp",
+    heatmap_only = FALSE
 ) {
     dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -1119,6 +1120,7 @@ main <- function(
     ggsave(file.path(output_dir, "fig_functional_heatmap.png"), p,
            width = 200, height = 140, units = "mm", dpi = 200, bg = "white")
     cat("  Saved: fig_functional_heatmap.pdf / .png\n")
+    if (heatmap_only) return(invisible(p))
 
     # ------------------------------------------------------------------
     # Damage distribution diagnostic

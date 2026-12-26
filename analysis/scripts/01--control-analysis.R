@@ -181,4 +181,4 @@ main <- function() {
 }
 
 # Run the main function
-main()
+results <- main()

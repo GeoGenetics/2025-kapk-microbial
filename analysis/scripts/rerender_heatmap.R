@@ -8,7 +8,7 @@ suppressPackageStartupMessages({
 
 source("./libs/lib.R")
 showtext_auto()
-source("./scripts/07a--agp-functional.R")
+source("./scripts/07--agp-functional.R")
 
 # Replicate the metadata construction from main()
 cdata_path   <- "./data/cdata/KapK-cdata-manuscript-20221211.tsv"

@@ -312,7 +312,7 @@ plot_woodcroft <- function(data, kapk_cdata_agg) {
             habitat = fct_relevel(habitat, rev(c("Palsa", "Bog", "Fen"))),
             label = fct_reorder(label, -site_rnk)
         ) |>
-        ggplot(aes(y = damage, x = perc, fill = domain)) +
+        ggplot(aes(y = damage, x = breadth, fill = domain)) +
         geom_hdr() +
         geom_point(shape = 21, color = "black", alpha = 0.8) +
         facet_grid(habitat ~ .) +
@@ -325,7 +325,7 @@ plot_woodcroft <- function(data, kapk_cdata_agg) {
             panel.grid.major = element_blank(),
             panel.grid.minor = element_blank()
         ) +
-        xlab("Proportion") +
+        xlab("Breadth of coverage") +
         ylab("Damage") +
         scale_x_continuous(labels = scales::percent) +
         guides(fill = guide_legend(override.aes = list(size = 3)), name = "") +
