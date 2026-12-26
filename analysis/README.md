@@ -4,7 +4,7 @@ R scripts for Fernandez-Guerra et al. 2025. Run from the `analysis/` directory.
 
 ## Data
 
-Download the [analysis files](http://files.metagenomics.eu/2025-kapk-microbial-v4/) into one directory. The [download README](.scripts/DATA.md) says what each archive contains. The [re-extraction reads](https://doi.org/n59w) and the [taxonomic database](https://doi.org/n6ks) are archived separately on ERDA.
+Download the [analysis files](https://files.paleogenomics.eu/2025-kapk-microbial-v4/) into one directory. The [download README](.scripts/DATA.md) says what each archive contains. The [re-extraction reads](https://doi.org/n59w) and the [taxonomic database](https://doi.org/n6ks) are archived separately on ERDA.
 
 Start with a clean checkout. Set `DATA` to the absolute path of the download directory.
 

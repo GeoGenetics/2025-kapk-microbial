@@ -1,6 +1,6 @@
 # Kap København 2-million-year-old microbial communities
 
-Code and workflows for Fernandez-Guerra et al., the ancient metagenomics of the Kap København Formation in North Greenland. With the [analysis files](http://files.metagenomics.eu/2025-kapk-microbial-v4/), they rebuild the community analyses, Fig. 7, Extended Data Figs. 10–11 and the supplementary tables.
+Code and workflows for Fernandez-Guerra et al., the ancient metagenomics of the Kap København Formation in North Greenland. With the [analysis files](https://files.paleogenomics.eu/2025-kapk-microbial-v4/), they rebuild the community analyses, Fig. 7, Extended Data Figs. 10–11 and the supplementary tables.
 
 ## Repository layout
 
@@ -21,7 +21,7 @@ Code and workflows for Fernandez-Guerra et al., the ancient metagenomics of the 
 
 ## Data
 
-Download the [analysis files](http://files.metagenomics.eu/2025-kapk-microbial-v4/) into one directory. The [download README](analysis/.scripts/DATA.md) says what each archive contains. The [re-extraction reads](https://doi.org/n59w) and the [taxonomic database](https://doi.org/n6ks) are archived separately on ERDA.
+Download the [analysis files](https://files.paleogenomics.eu/2025-kapk-microbial-v4/) into one directory. The [download README](analysis/.scripts/DATA.md) says what each archive contains. The [re-extraction reads](https://doi.org/n59w) and the [taxonomic database](https://doi.org/n6ks) are archived separately on ERDA.
 
 Start with a clean checkout and set `DATA` to the absolute path of the download directory:
 

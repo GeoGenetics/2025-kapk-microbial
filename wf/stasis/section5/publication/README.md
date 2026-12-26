@@ -1,6 +1,6 @@
 # Figure 7 and supplementary material
 
-Run the commands below from `analysis/` in a clean checkout. Follow the [download instructions](../../../../analysis/README.md) for the [analysis files](http://files.metagenomics.eu/2025-kapk-microbial-v4/). Use a new directory for every output.
+Run the commands below from `analysis/` in a clean checkout. Follow the [download instructions](../../../../analysis/README.md) for the [analysis files](https://files.paleogenomics.eu/2025-kapk-microbial-v4/). Use a new directory for every output.
 
 ## Requirements
 
