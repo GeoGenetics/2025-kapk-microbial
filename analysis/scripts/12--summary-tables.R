@@ -294,7 +294,13 @@ sup_table_8_s2 <- sim_cdata |>
     inner_join(read_tsv("./manuscript/tables/saturation.tsv") |> rename(Sample = Label)) |>
     select(-Sample)
 
-sup_table_8_s3 <- read_tsv("./manuscript/tables/simulations-detection-stats-composition.tsv")
+# Table S22 from the per-run detection results behind Extended Data Fig. 7 (scripts/extra/benchmark-tables.R)
+sup_table_8_s3 <- read_tsv("./source-data/synthetic-detection.tsv") |>
+    mutate(F1 = 2 * precision * recall / (precision + recall),
+           F05 = 1.25 * precision * recall / (0.25 * precision + recall)) |>
+    pivot_longer(c(precision, recall, F1, F05), names_to = "metric") |>
+    group_by(k = paste0("k", k), id = ani, breadth_filter = breadth_min, metric) |>
+    summarise(mean = mean(value), sd = sd(value), n = n(), median = median(value), .groups = "drop")
 sup_table_8_s4 <- read_tsv("./manuscript/tables/simulations-abundance-mdae.tsv")
 sup_table_8_s5 <- read_tsv("./manuscript/tables/simulations-damage-mdae.tsv")
 

@@ -24,18 +24,15 @@ mapped <- each(function(r) {
 })
 stopifnot(nrow(unique(mapped[, .(wf, k, ani)])) == nrow(runs))
 
-# Species detection. `recall` counts a species as missed only if no run found it at that breadth,
-# as in the published figure; `recall_per_run` counts the species missed by each run.
+# Species detection. Recall counts the species of each synthetic metagenome missed by each run.
 key <- c("wf", "k", "ani", "breadth_min", "label")
 detection <- rbindlist(lapply(breadths, function(b) {
   s <- unique(mapped[breadth >= b, .(wf, k, ani, label, species)])[, breadth_min := b]
   s <- merge(s, truth_sp[, .(label, species, present = TRUE)], by = c("label", "species"), all.x = TRUE)
-  any_run <- unique(s[present == TRUE, .(label, species)])[, .(found = .N), by = label]
   n <- s[, .(tp = sum(!is.na(present)), fp = sum(is.na(present))), by = key]
-  n <- merge(n, truth_sp[, .(species = .N), by = label], by = "label")
-  merge(n, any_run, by = "label")
+  merge(n, truth_sp[, .(species = .N), by = label], by = "label")
 }))
-detection[, `:=`(precision = tp / (tp + fp), recall = tp / (tp + species - found), recall_per_run = tp / species)]
+detection[, `:=`(precision = tp / (tp + fp), recall = tp / species)]
 fwrite(detection[wf == "standard", !c("wf")], file.path(out, "synthetic-detection.tsv"), sep = "\t")
 
 mapped[, reads := as.numeric(fifelse(tax_abund_tad == 0, tax_abund_read, tax_abund_tad))]
