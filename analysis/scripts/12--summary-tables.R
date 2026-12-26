@@ -298,8 +298,8 @@ sup_table_8_s3 <- read_tsv("./manuscript/tables/simulations-detection-stats-comp
 sup_table_8_s4 <- read_tsv("./manuscript/tables/simulations-abundance-mdae.tsv")
 sup_table_8_s5 <- read_tsv("./manuscript/tables/simulations-damage-mdae.tsv")
 
-sup_table_8_s4 <- sup_table_8_s4 |> mutate(metric = "MAE", .after = breadth_filter)
-sup_table_8_s5 <- sup_table_8_s5 |> mutate(metric = "MAE", .after = breadth_filter)
+sup_table_8_s4 <- sup_table_8_s4 |> mutate(metric = "Median absolute error", .after = breadth_filter)
+sup_table_8_s5 <- sup_table_8_s5 |> mutate(metric = "Mean absolute error", .after = breadth_filter)
 sup_table_8 <- createWorkbook()
 addWorksheet(sup_table_8, "S20 - Bowtie2 benchmarks")
 addWorksheet(sup_table_8, "S21 - Saturation")
