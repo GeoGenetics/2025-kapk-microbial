@@ -1,0 +1,9 @@
+# Sources
+
+[InterPLM, Simon and Zou, Nature Methods (2025)](https://www.nature.com/articles/s41592-025-02836-7) studied interpretable protein language model features associated with annotated structures and domains. [Sparse autoencoders uncover biologically interpretable features in protein language model representations](https://pubmed.ncbi.nlm.nih.gov/40828027/) evaluated sparse features at both protein and residue levels, including associations with Gene Ontology. [Hu et al., preprint (2026)](https://arxiv.org/abs/2606.12209) evaluated ESM-C feature signatures for enzyme classification. These tasks differ from inferring a biochemical phenotype for one natural substitution.
+
+[Biohub SAE tutorial](https://github.com/Biohub/esm/blob/main/cookbook/tutorials/esmc_sae_feature_interpretation.ipynb) documents feature lookup and optional weighting. [vegan Procrustes documentation](https://vegandevs.github.io/vegan/reference/procrustes.html) describes the symmetric comparison and permutation procedure.
+
+The archaeal [TyrRS–tRNA–tyrosine structure and study](https://www.nature.com/articles/nsb934) provides [1J1U](https://www.rcsb.org/structure/1J1U). We used the biological assembly to include both protein–RNA contacts. [2CYB](https://www.rcsb.org/structure/2CYB) provides a second tyrosine-bound structure. The [MCM helicase study](https://www.nature.com/articles/s41467-019-11074-3) provides [6MII](https://www.rcsb.org/structure/6MII).
+
+The methanogenic [coenzyme M complex 8Q54](https://www.rcsb.org/structure/8Q54) supplies bound coenzyme M and sodium. The [Methanosarcina mazei structural study](https://www.nature.com/articles/s41467-025-67705-5) provides [9QTR](https://www.rcsb.org/structure/9QTR), [9QTQ](https://www.rcsb.org/structure/9QTQ) and [9QTP](https://www.rcsb.org/structure/9QTP). These structures are homologues of the sampled proteins. The reference checksums record the downloaded coordinate files.

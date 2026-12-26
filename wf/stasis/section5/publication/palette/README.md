@@ -1,0 +1,18 @@
+# Figure 7 structure and colour checks
+
+Run from the parent publication directory. The figure7.tar.gz archive extracts into figure7/. Its file hashes must match figure-inputs.sha256. Set TMPDIR to writable scratch space, use a fresh working directory, and place the R, Python and PyMOL dependencies on their search paths. The optional variables RSCRIPT, PYMOL_LIBS and PYMOL_LD allow separate R and PyMOL installations. We used Python 3.12 with Biopython, NumPy, pandas, SciPy, Pillow, Matplotlib, PyMuPDF and PyMOL 3.1, R with Cairo, Arial and png, plus a C++17 compiler and libpng. Colour simulations additionally use colorspacious 1.1.2.
+
+```bash
+bash reconstruct.sh "$STAGE/figure7" "$STAGE/v21"
+python3 palette/audit.py "$STAGE/v21/proof" "$STAGE/v21/proof/Review"
+python3 palette/check_render.py "$STAGE/v21" "$STAGE/v21/proof/Review/Rendered-sites.tsv"
+python3 structure/verify_display.py "$STAGE/v21/proof" "$STAGE/v21/structure/predictions" "$SOURCE_FASTA"
+```
+
+SOURCE_FASTA is the analyses/source.fa file with k141_72789 and k141_1411, SHA-256 0e20a01618089f0444b44cb08cc2138abef994d8a4c148a0d2e31544c5798ac8. The local alignment locates the six modern-matching triplets independently. This control does not alter the selected bin_32 sequence. The remaining codon and chain checks use the frozen predictions. The input snapshot includes model results. Reconstructing the figure does not require retraining models or downloading protein databases.
+
+The palette analysis uses 14 figure PNGs from six Nature papers. published-figures.tsv records article links, public publisher PNG locations and SHA-256 values. The six display swatches per figure are distinct frequently occurring chromatic pixels. The sampling procedure first filters nearly neutral and transparent pixels and then requires a Euclidean distance of 20 in CIELAB between selected swatches. These are measurements of rendered images at the recorded resolution, not the authors' original plotting parameters or a journal standard. A source may yield fewer than six qualifying colours. To repeat sampling, store each referenced image locally as the study key followed by the figure number and .png, then run `python3 palette/scan.py "$IMAGE_DIRECTORY"`. Publisher images are not distributed.
+
+plot/subunits.tsv selects the ten base colours. Direct labels identify subunits under colour-vision deficiencies. Indigo sticks with white outlines encode variable sites, and the categorical markers in panel E use fill, row and triangles. The contrast table compares relative luminance of the unshaded residue key and each of the ten ribbon colours in normal vision, three simulated severe colour deficiencies and greyscale. The Machado matrices are applied in linear sRGB at severity 100. The table does not certify local contrast at every shaded pixel. The separate render test checks projected Cα locations against the actual 600 dpi rendering of the PDF, including the monomer crops. Black letters A–E retain the size and case of the other manuscript figures by author request.
+
+References for figure review include the [Nature research figure guide](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/), [the Kap København study](https://www.nature.com/articles/s41586-022-05453-y), [Arctic microbial stability](https://www.nature.com/articles/s41586-026-11359-w), [archaeal phylogenomics](https://www.nature.com/articles/s41586-025-08955-7), [ocean microbiome genomes](https://www.nature.com/articles/s41586-022-04862-3), [methanogen Hdr–Vhu–Fwd architecture](https://www.nature.com/articles/s41586-026-10744-9) and [methanogen electron flow](https://www.nature.com/articles/s41586-025-09229-y).

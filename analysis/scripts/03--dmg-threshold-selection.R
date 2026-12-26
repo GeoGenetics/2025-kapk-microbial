@@ -1,7 +1,6 @@
 library(tidyverse)
 library(lvplot)
 library(showtext)
-library(unixtools)
 
 # Load custom library
 source("libs/lib.R")
@@ -15,7 +14,6 @@ DOMAINS <- c("d__Eukaryota", "d__Bacteria", "d__Archaea", "d__Viruses")
 
 # Initialize settings
 showtext_auto()
-set.tempdir("/maps/projects/fernandezguerra/scratch/tmp")
 
 #' Load and process metadata and taxonomy files
 load_initial_data <- function() {

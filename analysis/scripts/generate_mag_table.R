@@ -1,163 +1,90 @@
 #!/usr/bin/env Rscript
-# Generate comprehensive MAG quality table for the KapK paper.
-# Sources: AMBER paper_run/ outputs (CheckM2, GUNC, GTDB-Tk, damage-per-bin)
-#
-# MIMAG quality thresholds (AMBER workflow / Parks et al. 2022):
-#   HQ: completeness ≥ 90%,  contamination < 5%
-#   MQ: completeness ≥ 50%,  contamination < 10%
-#   LQ: everything else
-# Note: strict MIMAG HQ also requires 5S/16S/23S rRNA + ≥18 tRNAs; this is
-# rarely met by aDNA MAGs due to fragmentation and is not applied here.
-
-suppressPackageStartupMessages({
-    library(tidyverse)
-    library(openxlsx)
-    library(janitor)
-})
-
-PAPER_RUN <- "/projects/caeg/people/kbd606/scratch/kapk-assm/amber/paper_run"
-
-# ── 1. CheckM2 ────────────────────────────────────────────────────────────────
-
-checkm <- read_tsv(
-    file.path(PAPER_RUN, "checkm2_final", "quality_report.tsv"),
-    show_col_types = FALSE
-) |>
-    select(
-        mag               = Name,
-        completeness      = Completeness,
-        contamination     = Contamination,
-        completeness_model = Completeness_Model_Used,
-        genome_size       = Genome_Size,
-        gc_content        = GC_Content,
-        contig_n50        = Contig_N50,
-        max_contig_length = Max_Contig_Length,
-        total_contigs     = Total_Contigs,
-        total_cds         = Total_Coding_Sequences,
-        coding_density    = Coding_Density
-    )
-
-# ── 2. GUNC ───────────────────────────────────────────────────────────────────
-
-gunc <- read_tsv(
-    file.path(PAPER_RUN, "gunc", "GUNC.progenomes_2.1.maxCSS_level.tsv"),
-    show_col_types = FALSE
-) |>
-    select(
-        mag                         = genome,
-        gunc_taxonomic_level        = taxonomic_level,
-        gunc_css                    = clade_separation_score,
-        gunc_contamination_portion  = contamination_portion,
-        gunc_reference_rep_score    = reference_representation_score,
-        gunc_pass                   = pass.GUNC
-    )
-
-# ── 3. GTDB-Tk ────────────────────────────────────────────────────────────────
-
-parse_gtdbtk <- function(path) {
-    if (!file.exists(path)) return(tibble())
-    df <- read_tsv(path, show_col_types = FALSE)
-    if (nrow(df) == 0) return(tibble())
-    df |>
-        select(mag = user_genome, gtdb_classification = classification) |>
-        separate(gtdb_classification,
-                 into = c("domain", "phylum", "class", "order", "family", "genus", "species"),
-                 sep  = ";",
-                 fill = "right",
-                 remove = FALSE) |>
-        mutate(across(domain:species, ~ sub("^[a-z]__", "", .x)))
+# Source table and workbook for both complete AMBER partitions.
+suppressPackageStartupMessages(library(openxlsx))
+args <- commandArgs(trailingOnly = TRUE)
+root <- if (length(args) >= 2) args[[2]] else "results"
+source_file <- if (length(args)) args[[1]] else "../wf/binning/catalogue.tsv"
+x <- read.delim(source_file, check.names = FALSE, colClasses = "character",
+                na.strings = c("", "NA"), quote = "", comment.char = "")
+stopifnot(nrow(x) == 185, !anyDuplicated(x$Name),
+          all(x$Name == paste(x$collection, x$bin, sep = "__")),
+          sum(x$collection == "119_50") == 53, sum(x$collection == "long_unmerged") == 132,
+          x$sha256[x$Name == "119_50__bin_32"] == "48138051d5a42b9c562197f9d84bb4ee13f9f376f0ba822247a86a4149820b9b",
+          x$sha256[x$Name == "long_unmerged__bin_93"] == "21b5576daf4209510f93a87ea85e599fba6ff0c3b8cf0403b77a0b034af8b45c")
+cols <- c("bp","contigs","completeness","contamination","general","specific",
+          "n50","longest","coding_density","cds","gc_fraction","mean_coverage",
+          "AMBER_amplitude_5p","AMBER_amplitude_3p","AMBER_ct_1p","AMBER_ga_1p",
+          "gunc_css","gunc_contamination_portion","gunc_reference_rep_score")
+x[cols] <- lapply(x[cols], as.numeric)
+stopifnot(all(is.finite(x$completeness)), all(is.finite(x$contamination)))
+x$tier <- ifelse(x$meets_90_5 == 1, "≥90 / <5",
+                 ifelse(x$meets_50_10 == 1, "≥50 / <10", "Below"))
+x$figure <- ifelse(x$Name %in% c("119_50__bin_32", "long_unmerged__bin_93"), "Fig. 7", "")
+labels <- c(collection = "Assembly", bin = "Bin", figure = "Figure", tier = "Thresholds (%)",
+            completeness = "Completeness (%)", contamination = "Contamination (%)",
+            model = "Selected CheckM2 model", bp = "Length (bp)", contigs = "Contigs",
+            n50 = "N50 (bp)", longest = "Largest contig (bp)", gc_fraction = "GC fraction",
+            mean_coverage = "Mean coverage", cds = "Coding sequences", coding_density = "Coding density",
+            AMBER_ct_1p = "5′ C→T frequency", AMBER_ga_1p = "3′ G→A frequency",
+            AMBER_amplitude_5p = "5′ amplitude", AMBER_amplitude_3p = "3′ amplitude",
+            AMBER_damage_class = "AMBER damage class", general = "General (%)", specific = "Specific (%)")
+annotated <- any(!is.na(x$taxonomy))
+if (annotated) {
+  stopifnot(all(!is.na(x$taxonomy) == (x$meets_50_10 == 1)),
+            all(!is.na(x$gunc_pass) == (x$meets_50_10 == 1)))
+  labels <- c(labels, taxonomy = "GTDB-Tk classification", gunc_pass = "GUNC pass",
+              gunc_level = "GUNC rank", gunc_css = "Clade separation score",
+              gunc_contamination_portion = "Contamination portion",
+              gunc_reference_rep_score = "Reference representation",
+              gtdb_filter = "GTDB-Tk alignment exclusion")
 }
-
-gtdbtk <- bind_rows(
-    parse_gtdbtk(file.path(PAPER_RUN, "gtdbtk", "gtdbtk.bac120.summary.tsv")),
-    parse_gtdbtk(file.path(PAPER_RUN, "gtdbtk", "gtdbtk.ar53.summary.tsv"))
-)
-
-# ── 4. Damage ─────────────────────────────────────────────────────────────────
-
-damage <- read_tsv(
-    file.path(PAPER_RUN, "publication", "resolve_damage_per_bin.tsv"),
-    show_col_types = FALSE
-) |>
-    select(
-        mag          = bin,
-        p_ancient,
-        d_max_5prime = lambda5,
-        d_max_3prime = lambda3,
-        ct_1p,
-        ga_1p,
-        frag_mean,
-        damage_class
-    )
-
-# ── 5. Merge + quality classification ─────────────────────────────────────────
-
-mag_table <- checkm |>
-    left_join(gunc,   by = "mag") |>
-    left_join(gtdbtk, by = "mag") |>
-    left_join(damage, by = "mag") |>
-    mutate(
-        quality = case_when(
-            completeness >= 90 & contamination < 5  ~ "HQ",
-            completeness >= 50 & contamination < 10 ~ "MQ",
-            TRUE                                     ~ "LQ"
-        ),
-        # Flag MQ/HQ bins that fail GUNC (contamination may be overestimated)
-        gunc_fail_note = if_else(
-            quality %in% c("HQ", "MQ") & !is.na(gunc_pass) & !gunc_pass,
-            "GUNC fail", NA_character_
-        )
-    ) |>
-    # Round numeric columns
-    mutate(
-        across(c(completeness, contamination, gc_content, coding_density,
-                 gunc_css, gunc_contamination_portion, gunc_reference_rep_score,
-                 p_ancient, d_max_5prime, d_max_3prime, ct_1p, ga_1p, frag_mean),
-               ~ round(.x, 4))
-    ) |>
-    arrange(factor(quality, levels = c("HQ", "MQ", "LQ")), desc(completeness))
-
-# ── 6. Print summary ──────────────────────────────────────────────────────────
-
-cat("\n=== MAG Quality Summary ===\n")
-cat("Total MAGs:", nrow(mag_table), "\n")
-print(table(mag_table$quality))
-cat("\nDamage class breakdown (HQ+MQ only):\n")
-print(table(mag_table |> filter(quality %in% c("HQ","MQ")) |> pull(damage_class)))
-
-cat("\nHQ bins:\n")
-mag_table |>
-    filter(quality == "HQ") |>
-    select(mag, completeness, contamination, genus, species, damage_class, gunc_pass) |>
-    print(n = Inf)
-
-# ── 7. Save outputs ───────────────────────────────────────────────────────────
-
-out_dir <- file.path(
-    "/maps/projects/fernandezguerra/apps/repos/2025-kapk-microbial/analysis",
-    "results", "mag_quality"
-)
-dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-
-tsv_path <- file.path(out_dir, "mag_quality_table.tsv")
-write_tsv(mag_table, tsv_path)
-cat("\nSaved TSV:", tsv_path, "\n")
-
-# Supplementary Excel
-wb <- createWorkbook()
-addWorksheet(wb, "MAG quality")
-
-# Header style
-hs <- createStyle(textDecoration = "bold", fgFill = "#D9E1F2",
-                  border = "Bottom", wrapText = FALSE)
-
-writeData(wb, "MAG quality", mag_table |> clean_names(case = "sentence"),
-          headerStyle = hs)
-
-setColWidths(wb, "MAG quality", cols = 1:ncol(mag_table), widths = "auto")
-
-saveWorkbook(wb, "../supp-tab-v2/sup_table_9.xlsx", overwrite = TRUE)
-cat("Saved sup_table_9.xlsx\n")
-cat("  HQ:", sum(mag_table$quality == "HQ"),
-    "| MQ:", sum(mag_table$quality == "MQ"),
-    "| LQ:", sum(mag_table$quality == "LQ"), "\n")
+labels <- c(labels, AMBER = "AMBER release", sha256 = "Raw FASTA SHA-256")
+# The catalogue keeps the commits that made the bins: 22bd6ea (as bd342d7) for
+# 119_50 and b95f539 (as ff49354) for long_unmerged. Both are in the v1.1.0
+# history. A v1.1.0 rerun reproduced bin_93 and 377 of 381 bin_32 contigs.
+stopifnot(all(x$AMBER %in% c("bd342d7", "ff49354")))
+x$AMBER <- "v1.1.0"
+d <- x[names(labels)]
+names(d) <- unname(labels)
+wb <- createWorkbook(creator = "Antonio Fernandez Guerra")
+s <- "S19 - MAG quality"
+addWorksheet(wb, s, gridLines = FALSE)
+notes <- c("Supplementary Table 19 | Genome bins recovered from the original 119_50 library and the pooled long-extraction libraries",
+           "Each row represents one unpolished bin. The 119_50 and long_unmerged assemblies share sample material. Bin numbers apply within an assembly.",
+           "Thresholds give CheckM2 completeness and contamination. The higher tier is shown separately. AMBER frequencies and amplitudes are proportions from binning, independent of the polished-genome analysis. AMBER v1.1.0 is archived at https://doi.org/10.5281/zenodo.25560254.")
+if (annotated) notes[2] <- paste(notes[2], "GTDB-Tk and GUNC were run only for bins meeting the lower thresholds.")
+notes <- c(notes[1], paste(notes[2:3], collapse = " "))
+for (i in seq_along(notes)) {
+  writeData(wb, s, notes[i], startRow = i)
+  mergeCells(wb, s, cols = 1:14, rows = i)
+  addStyle(wb, s, createStyle(fontSize = if (i == 1) 12 else 10,
+           textDecoration = if (i == 1) "bold" else NULL, valign = "center",
+           wrapText = TRUE), rows = i, cols = 1)
+}
+setRowHeights(wb, s, 1:3, c(26,60,34))
+header <- createStyle(fgFill = "#D9E1F2", textDecoration = "bold",
+                      border = "Bottom", valign = "center", wrapText = TRUE)
+writeData(wb, s, d, startRow = 3, withFilter = TRUE, headerStyle = header)
+width <- rep(17, ncol(d))
+width[names(labels) %in% c("collection","tier","AMBER_damage_class")] <- 22
+width[names(labels) == "model"] <- 37
+width[names(labels) == "taxonomy"] <- 80
+width[names(labels) == "sha256"] <- 74
+width[names(labels) == "gtdb_filter"] <- 62
+setColWidths(wb, s, seq_along(width), width)
+addStyle(wb, s, createStyle(numFmt = "0.00"), rows = 4:(3+nrow(d)), cols = c(5,6,21,22), gridExpand = TRUE)
+addStyle(wb, s, createStyle(numFmt = "0.0000"), rows = 4:(3+nrow(d)), cols = 16:19, gridExpand = TRUE)
+addStyle(wb, s, createStyle(textDecoration = "bold", fgFill = "#E5F1EC"),
+         rows = which(x$figure != "")+3, cols = seq_along(d), stack = TRUE, gridExpand = TRUE)
+freezePane(wb, s, firstActiveRow = 4, firstActiveCol = 3)
+dir.create(file.path(root, "mag_quality"), recursive = TRUE, showWarnings = FALSE)
+dir.create(file.path(root, "tables"), recursive = TRUE, showWarnings = FALSE)
+file.copy(source_file, file.path(root, "mag_quality", "mag_quality_table.tsv"), overwrite = TRUE) |> stopifnot()
+saveWorkbook(wb, file.path(root, "tables", "sup_table_7.xlsx"), overwrite = TRUE)
+print(table(x$collection, x$tier))
+# Make the worksheet readable by Excel and streaming XLSX readers alike.
+script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
+finish <- file.path(dirname(normalizePath(script)), "finish_mag_table.py")
+last <- paste0(int2col(ncol(d)), 3 + nrow(d))
+stopifnot(system2("python3", c(shQuote(finish),
+   shQuote(file.path(root, "tables", "sup_table_7.xlsx")), last)) == 0L)

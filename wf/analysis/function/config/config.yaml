@@ -18,7 +18,7 @@ seqkit_bin: seqkit
 vsearch_bin: vsearch
 
 # AGP binary
-agp_bin: "/maps/projects/fernandezguerra/apps/repos/ancient-gene-prediction/build_release/dart"
+agp_bin: "/path/to/dart"
 
 ###############################################################################
 # Thread allocation
@@ -71,7 +71,7 @@ damage_auto_calibrate: true
 ###############################################################################
 # VTML20 matrix (optimized for ancient DNA damage)
 ###############################################################################
-vtml20_matrix: "/maps/projects/fernandezguerra/apps/repos/read2Struct/read2Struct/data/mmseqs2/sub-mat/VTML20.out"
+vtml20_matrix: "/path/to/VTML20.out"
 
 ###############################################################################
 # KEGG database

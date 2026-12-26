@@ -4,13 +4,16 @@ R scripts for Fernandez-Guerra et al. 2025. Run from the `analysis/` directory.
 
 ## Data
 
-Input data and pre-computed results are distributed via ERDA. Download and extract into `analysis/`:
+Download the [analysis files](https://files.paleogenomics.eu/2025-kapk-microbial-v4/) into one directory. The [download README](.scripts/DATA.md) says what each archive contains. The [re-extraction reads](https://doi.org/n59w) and the [taxonomic database](https://doi.org/n6ks) are archived separately on ERDA.
+
+Start with a clean checkout. Set `DATA` to the absolute path of the download directory.
 
 ```bash
-wget http://files.metagenomics.eu/2025-kapk-microbial-v2/data.tar.gz
-wget http://files.metagenomics.eu/2025-kapk-microbial-v2/results.tar.gz
-tar xzf data.tar.gz
-tar xzf results.tar.gz
+(cd "$DATA" && sha256sum -c - && sha256sum -c SHA256SUMS) < .scripts/v4.sha256
+tar -xzf "$DATA/community-data.tar.gz"
+tar -xzf "$DATA/community-results.tar.gz"
+sha256sum --quiet -c "$DATA/community.sha256"
+bash scripts/13--methanoflorens.sh unpack "$DATA" revision
 ```
 
 ## Scripts
@@ -28,22 +31,27 @@ tar xzf results.tar.gz
 | `09--biomarkers.R` | Lipid biomarker analysis |
 | `10--briggs.R` | Briggs damage pattern analysis |
 | `11--reextractions.R` | Re-extraction comparison |
-| `12--summary-tables.R` | Supplementary tables generation |
-| `13--methanoflorens-stasis.R` | Methanoflorens evolutionary stasis figure |
+| `12--summary-tables.R` | Source tables for S1–S11 and S20–S24 |
+| `13--methanoflorens.sh` | Methanoflorens comparisons, clock estimates, Fig. 7 and supplementary material |
 | `generate_dart_tables.R` | DART supplementary tables |
-| `generate_mag_table.R` | MAG quality table (CheckM2 + GUNC + GTDB-Tk) |
+| `generate_mag_table.R` | Supplementary Table 19 for the two AMBER runs |
 | `rerender_heatmap.R` | Functional heatmap figure |
 
 Auxiliary scripts (simulations, benchmarks, sourcetracker curation) are in `scripts/extra/`.
 
-## MIMAG quality thresholds
+## Reproduce the revision
 
-Applied in `generate_mag_table.R`:
-- **HQ**: completeness ≥ 90%, contamination < 5%
-- **MQ**: completeness ≥ 50%, contamination < 10%
-- **LQ**: all others
+Run `bash scripts/13--methanoflorens.sh all revision paper` for the [publication outputs](../wf/stasis/section5/publication/README.md). Use a new output directory. Scripts 01–12 use the community archives. Several write intermediates under `results/`, so work on a fresh extraction. Create a writable temporary directory and set `TMPDIR` before starting R.
 
-Strict MIMAG also requires rRNA genes + ≥18 tRNAs for HQ; not applied here due to ancient DNA fragmentation. GUNC pass/fail is reported separately.
+The R table scripts write analysis tables under `results/tables/`. Script 12 produces workbooks 1–3 and 8. Run `generate_dart_tables.R` for workbooks 5–6 and `generate_mag_table.R` for workbook 7. The custom KEGG definitions in workbook 4 are supplied. The publication step reads the archived editorial workbooks separately and corrects S8 and regenerates S19 from the [two runs](../wf/binning/README.md).
+
+## Bin quality
+
+From `analysis/`, run `Rscript scripts/generate_mag_table.R ../wf/binning/catalogue.tsv results`.
+This requires Python 3 and the R package openxlsx. The CheckM2 thresholds
+are ≥50% completeness and <10% contamination, with ≥90% and <5% recorded
+separately. Full MIMAG categories require additional criteria. Use the
+assembly and bin identifiers together when joining tables.
 
 ## Helper libraries
 
@@ -52,4 +60,4 @@ Strict MIMAG also requires rRNA genes + ≥18 tRNAs for HQ; not applied here due
 
 ## Requirements
 
-R ≥ 4.0 with: tidyverse, phyloseq, ape, ggtree, openxlsx, janitor, ggpubr, phytools, microViz, biomformat, and related packages.
+R ≥ 4.2 with: tidyverse, phyloseq, ape, ggtree, openxlsx, janitor, ggpubr, phytools, microViz, biomformat, and related packages.

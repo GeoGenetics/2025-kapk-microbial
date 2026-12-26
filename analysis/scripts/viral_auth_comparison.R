@@ -4,7 +4,6 @@ suppressPackageStartupMessages({
     library(patchwork)
 })
 
-setwd("/maps/projects/fernandezguerra/apps/repos/2025-kapk-microbial/analysis")
 
 # Load viral-auth per-sample results
 ps <- fread("results/virome_agp/viral_auth.per_sample.tsv", showProgress = FALSE) |>

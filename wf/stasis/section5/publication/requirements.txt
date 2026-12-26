@@ -1,0 +1,11 @@
+# Python 3.12. Install PyMOL and the system dependencies separately.
+numpy==1.26.4
+pandas==2.3.3
+scipy==1.17.1
+matplotlib==3.10.8
+biopython==1.86
+openpyxl==3.1.5
+lxml==6.0.2
+PyMuPDF==1.26.7
+Pillow==11.3.0
+reportlab==4.4.9

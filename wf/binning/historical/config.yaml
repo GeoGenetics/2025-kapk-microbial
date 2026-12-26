@@ -1,0 +1,53 @@
+# AMBER Paper Workflow Configuration
+# Superseded three-run workflow. Only for reproducing the earlier draft.
+
+# Input data
+contigs: "/path/to/final.contigs.fa"
+bam: "/path/to/mapped.reassigned.bam"
+
+# Output directory
+outdir: "results/paper_run"
+
+# Historical AMBER parameters
+amber:
+  binary: "/path/to/amber_gpu"
+  hmm: "/path/to/checkm_markers_only.hmm"
+  encoder_seed: 42
+  random_seed: 1006
+  encoder_restarts: 3
+  resolution: 5.0
+  bandwidth: 0.2
+  partgraph_ratio: 50
+  n_leiden_restarts: 25
+  n_reps: 3  # number of repeat runs for resolve consensus
+
+# Resolve parameters
+resolve:
+  min_cobin_frac: 0.667
+  restarts: 25
+
+# Conda environments (existing envs with full paths)
+envs:
+  assembly: "/path/to/envs/assembly"
+  gunc: "/path/to/envs/gunc"
+  gtdbtk: "/path/to/envs/gtdbtk"
+
+# External tools
+checkm2:
+  threads: 16
+
+gunc:
+  db: "/path/to/gunc_db_progenomes2.1.dmnd"
+  threads: 16
+
+gtdbtk:
+  db: "/path/to/gtdbtk-db"
+  threads: 16
+
+# HQ/MQ filter thresholds (applied after CheckM2, before GUNC + GTDB-Tk)
+filter:
+  min_completeness: 50   # MQ threshold
+  max_contamination: 10  # MQ threshold
+
+# Resources
+threads: 16

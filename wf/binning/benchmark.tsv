@@ -1,0 +1,9 @@
+method	seed	min_bp	bins	passes	upper
+comebin	1	1001	69	20	8
+comebin	2	1001	58	20	6
+comebin	3	1001	45	20	9
+comebin	4	1001	66	19	7
+comebin	5	1001	70	19	9
+semibin2	1	1001	49	18	8
+semibin2	2	1001	50	17	7
+semibin2	3	1001	52	18	8
